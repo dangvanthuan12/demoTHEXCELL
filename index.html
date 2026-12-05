@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Demo Excel: Mã Hàng Hỗn Hợp (LEFT, MID, RIGHT + VLOOKUP, HLOOKUP, INDEX+MATCH)</title>
+  <style>
+    /* ==========================================================================
+       BƯỚC 1 (CSS): THIẾT LẬP BIẾN MÀU SẮC CHUẨN GIAO DIỆN MICROSOFT EXCEL
+       ========================================================================== */
+    :root {
+      --excel-green: #107c41;
+      --excel-dark: #0b572d;
+      --excel-light: #e6f4ea;
+      --excel-blue: #185abd;
+      --excel-purple: #6d28d9;
+      --excel-amber: #b45309;
+      --border-color: #d1d5db;
+      --grid-line: #cbd5e1;
+      --bg-app: #f3f4f6;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --formula-bg: #f0fdf4;
+      --ref-local: #fef3c7;
+      --ref-remote: #dbeafe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       THANH TIÊU ĐỀ ỨNG DỤNG (HEADER & NAVIGATION TABS)
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--excel-dark), var(--excel-green));
+      color: #ffffff;
+      padding: 14px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .excel-icon {
+      width: 46px;
+      height: 46px;
+      background: #ffffff;
+      color: var(--excel-green);
+      font-weight: 800;
+      font-size: 21px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.13rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.83rem;
+      opacity: 0.94;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--excel-green);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ==========================================================================
+       KHUNG NỘI DUNG CHÍNH & THANH HƯỚNG DẪN CÁC BƯỚC LIVE DEMO
+       ========================================================================== */
+    .container {
+      max-width: 1540px;
+      margin: 16px auto;
+      padding: 0 18px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .demo-steps-banner {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--excel-green);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .step-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+
+    .step-chip strong {
+      color: var(--excel-dark);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* ==========================================================================
+       THANH RIBBON CHỌN NHANH CÔNG THỨC & THANH FORMULA BAR (fx)
+       ========================================================================== */
+    .ribbon {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px 10px 0 0;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ribbon-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .fn-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .fn-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .fn-pill:hover {
+      border-color: var(--excel-green);
+      background: var(--excel-light);
+      color: var(--excel-dark);
+    }
+
+    .fn-pill.active {
+      background: var(--excel-green);
+      color: #ffffff;
+      border-color: var(--excel-green);
+    }
+
+    .action-btn {
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .action-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-copy {
+      background: var(--excel-green);
+      color: #ffffff;
+      border-color: var(--excel-green);
+    }
+
+    .btn-copy:hover {
+      background: var(--excel-dark);
+    }
+
+    .btn-blue {
+      background: var(--excel-blue);
+      color: #ffffff;
+      border-color: var(--excel-blue);
+    }
+
+    .btn-blue:hover {
+      background: #103f91;
+    }
+
+    .btn-purple {
+      background: var(--excel-purple);
+      color: #ffffff;
+      border-color: var(--excel-purple);
+    }
+
+    .btn-purple:hover {
+      background: #5b21b6;
+    }
+
+    .formula-bar {
+      background: #f9fafb;
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cell-box {
+      min-width: 145px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: center;
+      color: var(--excel-dark);
+    }
+
+    .fx-label {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: bold;
+      color: var(--excel-green);
+      font-size: 1rem;
+      padding: 0 4px;
+      user-select: none;
+    }
+
+    .formula-input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      color: #111827;
+      background: #ffffff;
+    }
+
+    .formula-input:focus {
+      outline: 2px solid var(--excel-green);
+      border-color: transparent;
+    }
+
+    /* ==========================================================================
+       LƯỚI BẢNG TÍNH EXCEL (SPREADSHEET GRID) & CỘT GIẢI THÍCH BÊN PHẢI
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 415px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      min-height: 620px;
+    }
+
+    .sheet-column {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sheet-viewport {
+      overflow: auto;
+      flex: 1;
+      background: #ffffff;
+    }
+
+    .excel-grid {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1050px;
+      font-size: 0.83rem;
+    }
+
+    .excel-grid th {
+      background: #f1f5f9;
+      border: 1px solid var(--grid-line);
+      color: #475569;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 6px;
+      user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .excel-grid th.row-header {
+      width: 36px;
+      min-width: 36px;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+
+    .excel-grid td {
+      border: 1px solid var(--grid-line);
+      padding: 5px 8px;
+      height: 29px;
+      cursor: cell;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .excel-grid td.cell-title {
+      background: #0b572d;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.89rem;
+      text-align: center;
+    }
+
+    .excel-grid td.cell-title-blue {
+      background: #1e40af;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .excel-grid td.cell-title-amber {
+      background: #b45309;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .excel-grid td.cell-title-purple {
+      background: #5b21b6;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .excel-grid td.cell-tbl-header {
+      background: #d1fae5;
+      color: #064e3b;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .excel-grid td.cell-sub-header {
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .excel-grid td.cell-note {
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 0.79rem;
+      font-style: italic;
+    }
+
+    .excel-grid td.cell-composite {
+      background: #fefce8;
+      color: #854d0e;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .excel-grid td.cell-formula {
+      background: var(--formula-bg);
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .excel-grid td.cell-cross-sheet {
+      background: #ecfdf5;
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .excel-grid td.cell-editable {
+      background: #ffffff;
+    }
+
+    .excel-grid td.cell-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .excel-grid td.cell-center {
+      text-align: center;
+    }
+
+    .excel-grid td.cell-selected {
+      outline: 2px solid var(--excel-green);
+      outline-offset: -2px;
+      background-color: #d1fae5 !important;
+      z-index: 3;
+    }
+
+    .excel-grid td.cell-ref-local {
+      background-color: var(--ref-local) !important;
+      outline: 1px dashed #d97706;
+      outline-offset: -1px;
+    }
+
+    .excel-grid td.cell-ref-remote {
+      background-color: var(--ref-remote) !important;
+      outline: 2px dashed #2563eb;
+      outline-offset: -2px;
+    }
+
+    /* THANH CHUYỂN ĐỔI CÁC SHEET DƯỚI ĐÁY (WORKSHEET TABS) */
+    .sheet-tabs-bar {
+      background: #e5e7eb;
+      border-top: 1px solid var(--border-color);
+      padding: 6px 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      user-select: none;
+    }
+
+    .sheet-tab-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #4b5563;
+      margin-right: 8px;
+      padding-bottom: 5px;
+    }
+
+    .sheet-tab {
+      border: 1px solid #cbd5e1;
+      border-bottom: none;
+      background: #f3f4f6;
+      color: #374151;
+      padding: 6px 14px;
+      border-radius: 6px 6px 0 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .sheet-tab:hover {
+      background: #ffffff;
+    }
+
+    .sheet-tab.active {
+      background: #ffffff;
+      color: var(--excel-green);
+      font-weight: 700;
+      border-top: 3px solid var(--excel-green);
+      box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .sheet-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* KHUNG GIẢI MÃ CÔNG THỨC & COPY-PASTE BÊN PHẢI */
+    .inspector-pane {
+      background: #f9fafb;
+      border-left: 1px solid var(--border-color);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .pane-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--excel-dark);
+      text-transform: uppercase;
+      margin: 0 0 7px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .inspector-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 0.83rem;
+    }
+
+    .syntax-box {
+      background: #1e293b;
+      color: #34d399;
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin: 7px 0;
+      word-break: break-word;
+    }
+
+    .split-preview-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 6px;
+      padding: 7px 9px;
+      margin: 7px 0;
+      font-size: 0.79rem;
+      color: #713f12;
+    }
+
+    .split-preview-box code {
+      background: #fef08a;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 700;
+      color: #854d0e;
+    }
+
+    .step-comment-box {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+      padding: 7px 9px;
+      margin-top: 7px;
+      border-radius: 0 5px 5px 0;
+      font-size: 0.79rem;
+      color: #1e3a8a;
+    }
+
+    .alt-syntax-box {
+      background: #f3e8ff;
+      border: 1px solid #d8b4fe;
+      color: #581c87;
+      font-family: Consolas, monospace;
+      font-size: 0.76rem;
+      padding: 6px 8px;
+      border-radius: 5px;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .sheet-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .arg-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.79rem;
+      color: #374151;
+    }
+
+    .arg-list li {
+      margin-bottom: 3px;
+    }
+
+    .copy-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 0.81rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+      font-weight: 600;
+      color: #065f46;
+      cursor: pointer;
+    }
+
+    .sep-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 8px;
+      font-size: 0.79rem;
+      color: #064e3b;
+    }
+
+    .sep-select {
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid #6ee7b7;
+      background: #ffffff;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .copy-btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    /* ==========================================================================
+       TAB 2, 3, 4: BẢNG HƯỚNG DẪN TỪNG BƯỚC, BIỂU ĐỒ & SO SÁNH HÀM
+       ========================================================================== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid var(--excel-green);
+      border-radius: 8px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 1.26rem;
+      font-weight: 800;
+      color: #111827;
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--excel-green);
+      font-family: Consolas, monospace;
+      margin-top: 2px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .chart-card h3 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      color: #111827;
+    }
+
+    .chart-card p.chart-desc {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 270px;
+    }
+
+    .chart-howto-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--excel-blue);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 0.84rem;
+    }
+
+    .chart-howto-box h4 {
+      margin: 0 0 6px;
+      color: #1e3a8a;
+      font-size: 0.9rem;
+    }
+
+    .chart-howto-box ol {
+      margin: 0;
+      padding-left: 19px;
+      color: #334155;
+    }
+
+    .chart-howto-box li {
+      margin-bottom: 5px;
+    }
+
+    .pie-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      width: 100%;
+    }
+
+    .legend-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    .legend-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .cheat-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .cheat-badge {
+      display: inline-block;
+      background: var(--excel-light);
+      color: var(--excel-dark);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-purple {
+      background: #f3e8ff;
+      color: #5b21b6;
+    }
+
+    .badge-amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .cheat-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.03rem;
+    }
+
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin-top: 8px;
+    }
+
+    .formula-table th,
+    .formula-table td {
+      border: 1px solid #e5e7eb;
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .formula-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .code-inline {
+      font-family: Consolas, monospace;
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #065f46;
+      font-size: 0.81rem;
+    }
+
+    .kbd {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.84em;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #111827;
+      color: #ffffff;
+      padding: 13px 18px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      font-size: 0.9rem;
+      max-width: 490px;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .inspector-pane {
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==========================================================================
+       PHẦN 1: HEADER & THANH ĐIỀU HƯỚNG 4 CHẾ ĐỘ HỌC & DEMO
+       ========================================================================== -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="excel-icon">XL</div>
+      <div>
+        <h1>Live Demo Excel: Mã Hàng Hỗn Hợp (LEFT / MID / RIGHT + VLOOKUP / HLOOKUP / INDEX+MATCH)</h1>
+        <p>Cột <strong>Mã hàng hỗn hợp</strong> (VD: <code>G-NK-KV1</code>) trên <strong>BaiLam</strong> → Tách chuỗi dò sang <strong>BangDieuTra</strong> &amp; <strong>ThongKe</strong></p>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchMainTab('demo', this)">1. Live Demo Excel Nhiều Sheet</button>
+      <button class="tab-btn" onclick="switchMainTab('copy-center', this)">2. Quy Trình Copy-Paste &amp; Công Thức</button>
+      <button class="tab-btn" onclick="switchMainTab('charts', this)">3. Biểu Đồ &amp; Các Bước Vẽ Trong Excel</button>
+      <button class="tab-btn" onclick="switchMainTab('guide', this)">4. Giải Mã Tách Chuỗi LEFT / MID / RIGHT</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==========================================================================
+         TAB 1: MÔ PHỎNG EXCEL NHIỀU SHEET (BAILAM - BANGDIEUTRA - THONGKE)
+         ========================================================================== -->
+    <section id="tab-demo" class="tab-panel active">
+      <!-- BĂNG RÔN COMMENT 4 BƯỚC DEMO LIVE COPY-PASTE -->
+      <div class="demo-steps-banner">
+        <div class="step-chip">
+          <strong>Bước 1 — Cấu trúc Mã hỗn hợp (B4):</strong>
+          Ví dụ <code>G-NK-KV1</code> gồm 3 phần: <code>LEFT(B4,1)</code>="G" (Mã hàng), <code>MID(B4,3,2)</code>="NK" (Mã loại), <code>RIGHT(B4,3)</code>="KV1" (Khu vực).
+        </div>
+        <div class="step-chip">
+          <strong>Bước 2 — Copy-Paste sang Excel thật:</strong>
+          Tạo 3 sheet tên <code>BaiLam</code>, <code>BangDieuTra</code>, <code>ThongKe</code> → chọn dấu <code>,</code> hoặc <code>;</code> → bấm nút Copy và dán vào ô <strong>A1</strong>.
+        </div>
+        <div class="step-chip">
+          <strong>Bước 3 — Kiểm tra dò tìm liên sheet:</strong>
+          Click từng ô công thức (E4 → J4) hoặc bấm nút trên Ribbon để xem hàm tách chuỗi lồng trong <code>VLOOKUP</code>, <code>HLOOKUP</code>, <code>INDEX+MATCH</code>.
+        </div>
+        <div class="step-chip">
+          <strong>Bước 4 — Thống kê &amp; Vẽ biểu đồ:</strong>
+          Mở sheet <code>ThongKe</code> xem hàm <code>SUMIF</code>/<code>COUNTIF</code> (kể cả ký tự đại diện <code>"*"&amp;A17</code>) và chuyển sang Tab 3 để xem hướng dẫn vẽ biểu đồ.
+        </div>
+      </div>
+
+      <!-- RIBBON CHỌN NHANH CÔNG THỨC -->
+      <div class="ribbon">
+        <span class="ribbon-label">Hàm mẫu:</span>
+        <div class="fn-pill-group">
+          <button class="fn-pill" data-target="BaiLam!E4" onclick="jumpToTarget('BaiLam', 'E4')">1. LEFT + VLOOKUP (Tên hàng)</button>
+          <button class="fn-pill" data-target="BaiLam!F4" onclick="jumpToTarget('BaiLam', 'F4')">2. MID + IF (Loại hàng)</button>
+          <button class="fn-pill" data-target="BaiLam!G4" onclick="jumpToTarget('BaiLam', 'G4')">3. LEFT+MID+VLOOKUP (Đơn giá)</button>
+          <button class="fn-pill" data-target="BaiLam!H4" onclick="jumpToTarget('BaiLam', 'H4')">4. LEFT + HLOOKUP (Giảm giá)</button>
+          <button class="fn-pill" data-target="BaiLam!I4" onclick="jumpToTarget('BaiLam', 'I4')">5. INDEX+MATCH (Cước VC)</button>
+          <button class="fn-pill" data-target="BaiLam!J4" onclick="jumpToTarget('BaiLam', 'J4')">6. Thành tiền</button>
+          <button class="fn-pill" data-target="ThongKe!C17" onclick="jumpToTarget('ThongKe', 'C17')">7. SUMIF Wildcard ("*"&amp;A17)</button>
+        </div>
+        <button class="action-btn" onclick="resetWorkbook()">↺ Khôi phục gốc</button>
+        <button class="action-btn btn-copy" onclick="copyCurrentSheetToExcel()">📋 Copy Sheet đang mở</button>
+      </div>
+
+      <!-- THANH FORMULA BAR -->
+      <div class="formula-bar">
+        <div class="cell-box" id="active-cell-coord">BaiLam!E4</div>
+        <div class="fx-label">fx</div>
+        <input
+          type="text"
+          id="formula-bar-input"
+          class="formula-input"
+          placeholder="Nhập giá trị hoặc công thức (VD: =VLOOKUP(LEFT(B4,1),BangDieuTra!$A$5:$D$9,2,0)) rồi nhấn Enter"
+        />
+      </div>
+
+      <!-- KHÔNG GIAN LÀM VIỆC: LƯỚI BẢNG TÍNH BÊN TRÁI + COMMENT GIẢI THÍCH BÊN PHẢI -->
+      <div class="workspace">
+        <div class="sheet-column">
+          <div class="sheet-viewport">
+            <table class="excel-grid" id="excel-grid"></table>
+          </div>
+
+          <!-- THANH CHUYỂN SHEET DƯỚI ĐÁY -->
+          <div class="sheet-tabs-bar" id="sheet-tabs-bar">
+            <span class="sheet-tab-label">SHEETS:</span>
+            <button class="sheet-tab active" data-sheet="BaiLam" onclick="switchSheet('BaiLam', 'E4')">
+              <span class="sheet-dot" style="background:#107c41;"></span> BaiLam (Bảng chính — Mã hỗn hợp)
+            </button>
+            <button class="sheet-tab" data-sheet="BangDieuTra" onclick="switchSheet('BangDieuTra', 'A5')">
+              <span class="sheet-dot" style="background:#185abd;"></span> BangDieuTra (3 Bảng tra cứu)
+            </button>
+            <button class="sheet-tab" data-sheet="ThongKe" onclick="switchSheet('ThongKe', 'C5')">
+              <span class="sheet-dot" style="background:#b45309;"></span> ThongKe (Báo cáo &amp; Biểu đồ)
+            </button>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: INSPECTOR COMMENT TỪNG BƯỚC & COPY-PASTE -->
+        <aside class="inspector-pane">
+          <div class="inspector-card">
+            <h3 class="pane-title">Comment Giải Thích Từng Bước</h3>
+            <div id="inspector-content"></div>
+          </div>
+
+          <div class="copy-box">
+            <h3 class="pane-title" style="color:#065f46; border-color:#a7f3d0;">Copy-Paste Sang Excel Thật</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="copy-with-formulas" checked />
+              <span>Giữ nguyên công thức (=VLOOKUP, =LEFT, =MID...)</span>
+            </label>
+            <div class="sep-row">
+              <span>Dấu phân cách đối số:</span>
+              <select id="formula-separator" class="sep-select">
+                <option value=",">Dấu phẩy ( , ) — Chuẩn Quốc tế</option>
+                <option value=";">Dấu chấm phẩy ( ; ) — Chuẩn VN/EU</option>
+              </select>
+            </div>
+            <div class="copy-btn-row">
+              <button class="action-btn btn-copy" style="justify-content:center;" onclick="copyCurrentSheetToExcel()">
+                📋 Copy Sheet đang mở (<span id="btn-sheet-name">BaiLam</span>)
+              </button>
+              <button class="action-btn btn-blue" style="justify-content:center;" onclick="copySheetByName('BangDieuTra')">
+                📑 Copy nhanh Sheet BangDieuTra
+              </button>
+            </div>
+            <ol style="margin:8px 0 0; padding-left:18px; color:#064e3b; font-size:0.78rem;">
+              <li>Tạo 3 sheet trong Excel đặt tên đúng: <code>BaiLam</code>, <code>BangDieuTra</code>, <code>ThongKe</code>.</li>
+              <li>Copy từng sheet → đặt con trỏ tại ô <strong>A1</strong> của sheet tương ứng → nhấn <span class="kbd">Ctrl</span> + <span class="kbd">V</span>.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         TAB 2: HƯỚNG DẪN TỪNG BƯỚC COPY-PASTE & BẢNG CÔNG THỨC MẪU
+         ========================================================================== -->
+    <section id="tab-copy-center" class="tab-panel">
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <span class="cheat-badge">Quy trình 5 bước thực hành chuẩn</span>
+          <h3>Các Bước Copy-Paste &amp; Kiểm Tra Bài Làm Trên Excel</h3>
+          <ol style="padding-left:19px; font-size:0.86rem; color:#374151; margin-top:8px;">
+            <li style="margin-bottom:7px;">
+              <strong>Bước 1 — Tạo cấu trúc Workbook gồm 3 Sheet:</strong> Mở Excel tạo file mới, đổi tên 3 trang tính dưới đáy lần lượt là <code>BaiLam</code>, <code>BangDieuTra</code>, <code>ThongKe</code> (viết liền không dấu để công thức liên sheet không cần dấu nháy đơn).
+            </li>
+            <li style="margin-bottom:7px;">
+              <strong>Bước 2 — Copy sheet <code>BangDieuTra</code> trước:</strong> Bấm nút <em>Copy Sheet BangDieuTra</em> bên dưới → sang Excel chọn sheet <code>BangDieuTra</code> → click ô <strong>A1</strong> → nhấn <span class="kbd">Ctrl</span> + <span class="kbd">V</span>.
+            </li>
+            <li style="margin-bottom:7px;">
+              <strong>Bước 3 — Copy sheet <code>BaiLam</code> (Bảng chính):</strong> Chọn dấu <code>,</code> hoặc <code>;</code> phù hợp với máy tính của bạn → bấm <em>Copy Sheet BaiLam</em> → dán vào ô <strong>A1</strong> của sheet <code>BaiLam</code>. Các cột E đến J sẽ tự động tách chuỗi từ cột <code>B</code> (<code>G-NK-KV1</code>) để dò sang <code>BangDieuTra</code>.
+            </li>
+            <li style="margin-bottom:7px;">
+              <strong>Bước 4 — Copy sheet <code>ThongKe</code>:</strong> Bấm <em>Copy Sheet ThongKe</em> → dán vào ô <strong>A1</strong> của sheet <code>ThongKe</code> để nhận bảng tổng hợp <code>SUMIF</code> và <code>COUNTIF</code>.
+            </li>
+            <li>
+              <strong>Bước 5 — Vẽ biểu đồ trực quan:</strong> Trên sheet <code>ThongKe</code>, bôi đen bảng thống kê và nhấn <span class="kbd">Alt</span> + <span class="kbd">F1</span> (xem hướng dẫn chi tiết từng thao tác ở <strong>Tab 3</strong>).
+            </li>
+          </ol>
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+            <button class="action-btn btn-blue" style="justify-content:center; padding:9px;" onclick="copySheetByName('BangDieuTra')">
+              1️⃣ Copy Sheet BangDieuTra (3 Bảng tra cứu nguồn)
+            </button>
+            <button class="action-btn btn-copy" style="justify-content:center; padding:9px;" onclick="copySheetByName('BaiLam')">
+              2️⃣ Copy Sheet BaiLam (Bảng tính chính — Mã hàng hỗn hợp)
+            </button>
+            <button class="action-btn btn-purple" style="justify-content:center; padding:9px;" onclick="copySheetByName('ThongKe')">
+              3️⃣ Copy Sheet ThongKe (Bảng thống kê SUMIF &amp; COUNTIF)
+            </button>
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <span class="cheat-badge badge-blue">Bảng công thức dòng 4 &amp; Comment giải thích</span>
+          <h3>Copy Riêng Từng Công Thức (Kéo Fill Xuống Dòng 11)</h3>
+          <table class="formula-table">
+            <thead>
+              <tr>
+                <th>Ô</th>
+                <th>Mục đích &amp; Comment bước làm</th>
+                <th>Công thức mẫu</th>
+                <th>Copy</th>
+              </tr>
+            </thead>
+            <tbody id="formula-copy-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         TAB 3: BIỂU ĐỒ TRỰC QUAN & COMMENT CHI TIẾT CÁC BƯỚC VẼ BIỂU ĐỒ TRONG EXCEL
+         ========================================================================== -->
+    <section id="tab-charts" class="tab-panel">
+      <div class="stats-row" id="kpi-cards"></div>
+
+      <div class="charts-grid">
+        <!-- BIỂU ĐỒ 1: BIỂU ĐỒ CỘT -->
+        <div class="chart-card">
+          <h3>1. Biểu Đồ Cột — Doanh Thu Theo Tên Hàng (Sheet ThongKe)</h3>
+          <p class="chart-desc">Dữ liệu lấy từ vùng <code>ThongKe!B4:C9</code> (tổng hợp từ <code>BaiLam!$E$4:$E$11</code> và <code>BaiLam!$J$4:$J$11</code>).</p>
+          <div class="svg-wrapper" id="column-chart-container"></div>
+
+          <div class="chart-howto-box">
+            <h4>Comment Chi Tiết Các Bước Vẽ Biểu Đồ Cột Trong Excel:</h4>
+            <ol>
+              <li><strong>Bước 1 (Chọn vùng dữ liệu):</strong> Mở sheet <code>ThongKe</code>, bôi đen vùng <code>B4:C9</code> (gồm cột <em>Tên hàng</em> và cột <em>Tổng thành tiền</em>). <em>Mẹo: Nếu 2 cột không liền nhau, quét cột thứ nhất, giữ phím <span class="kbd">Ctrl</span> rồi quét tiếp cột thứ hai.</em></li>
+              <li><strong>Bước 2 (Chèn biểu đồ cột):</strong> Vào thẻ <strong>Insert</strong> → nhóm <strong>Charts</strong> → chọn biểu đồ <strong>Column (2-D Clustered Column)</strong> (hoặc nhấn phím tắt <span class="kbd">Alt</span> + <span class="kbd">F1</span> để chèn nhanh ngay trên sheet).</li>
+              <li><strong>Bước 3 (Đặt tiêu đề &amp; hiển thị nhãn số liệu):</strong> Click vào <em>Chart Title</em> sửa thành <code>DOANH THU THEO TÊN HÀNG</code>. Bấm dấu <strong>+</strong> (Chart Elements) góc trên bên phải biểu đồ → tick chọn <strong>Data Labels</strong> để hiện giá trị tiền trên đỉnh mỗi cột.</li>
+              <li><strong>Bước 4 (Định dạng trục &amp; màu sắc):</strong> Click chuột phải vào các cột → chọn <strong>Format Data Series</strong> → chỉnh <em>Gap Width</em> khoảng <code>80%</code> để cột dày đẹp hơn.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- BIỂU ĐỒ 2: BIỂU ĐỒ TRÒN -->
+        <div class="chart-card">
+          <h3>2. Biểu Đồ Tròn — Tỷ Trọng Doanh Thu Nhập Khẩu vs Sản Xuất</h3>
+          <p class="chart-desc">Dữ liệu lấy từ vùng <code>ThongKe!A13:A14</code> và <code>ThongKe!C13:C14</code>.</p>
+          <div class="svg-wrapper" id="pie-chart-container"></div>
+
+          <div class="chart-howto-box" style="border-left-color: var(--excel-amber);">
+            <h4>Comment Chi Tiết Các Bước Vẽ Biểu Đồ Tròn (Pie Chart) Trong Excel:</h4>
+            <ol>
+              <li><strong>Bước 1 (Chọn 2 vùng không liền kề):</strong> Trên sheet <code>ThongKe</code>, quét chọn vùng <code>A13:A14</code> (<em>Nhập khẩu, Sản xuất</em>), sau đó <strong>giữ phím <span class="kbd">Ctrl</span></strong> và quét tiếp vùng <code>C13:C14</code> (<em>Tổng thành tiền</em>).</li>
+              <li><strong>Bước 2 (Chèn biểu đồ tròn):</strong> Vào thẻ <strong>Insert</strong> → nhóm <strong>Charts</strong> → biểu tượng hình tròn <strong>Insert Pie or Doughnut Chart</strong> → chọn <strong>2-D Pie</strong>.</li>
+              <li><strong>Bước 3 (Hiển thị phần trăm %):</strong> Bấm dấu <strong>+</strong> (Chart Elements) → tick <strong>Data Labels</strong> → bấm mũi tên nhỏ bên phải <em>Data Labels</em> → chọn <strong>More Options...</strong> → tick chọn <strong>Percentage</strong> (Phần trăm) và bỏ tick <em>Value</em> nếu muốn biểu đồ gọn gàng.</li>
+              <li><strong>Bước 4 (Chuyển biểu đồ sang sheet riêng nếu cần):</strong> Chọn biểu đồ → thẻ <strong>Chart Design</strong> → bấm <strong>Move Chart</strong> → chọn <em>New sheet</em> để xuất bản báo cáo toàn trang.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- BIỂU ĐỒ 3: BIỂU ĐỒ DOANH THU THEO KHU VỰC (KV1, KV2, KV3) -->
+      <div class="chart-card">
+        <h3>3. Biểu Đồ Cột Ngang — Doanh Thu Theo Khu Vực (KV1, KV2, KV3)</h3>
+        <p class="chart-desc">Minh họa cách dùng hàm <code>=SUMIF(BaiLam!$B$4:$B$11,"*"&amp;A17,BaiLam!$J$4:$J$11)</code> để thống kê trực tiếp từ cột <strong>Mã hàng hỗn hợp</strong> mà không cần tách cột phụ.</p>
+        <div class="svg-wrapper" id="area-chart-container" style="min-height: 200px;"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         TAB 4: GIẢI MÃ TÁCH CHUỖI LEFT / MID / RIGHT & SO SÁNH HÀM TRA CỨU
+         ========================================================================== -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <span class="cheat-badge">1. Nguyên tắc tách chuỗi từ Mã hỗn hợp</span>
+          <h3>Cấu Trúc Chuỗi <code>G-NK-KV1</code> Tại Ô <code>BaiLam!B4</code></h3>
+          <div class="syntax-box">
+            Vị trí ký tự:  [1]=G   [2]=-   [3]=N   [4]=K   [5]=-   [6]=K   [7]=V   [8]=1<br/>
+            • Mã hàng (1 ký tự đầu):    =LEFT(B4, 1)    → "G"<br/>
+            • Mã loại (2 ký tự giữa):   =MID(B4, 3, 2)  → "NK" hoặc "SX"<br/>
+            • Khu vực (3 ký tự cuối):   =RIGHT(B4, 3)   → "KV1", "KV2", "KV3"
+          </div>
+          <ul style="padding-left:18px; font-size:0.86rem;">
+            <li><strong>Lưu ý kiểu dữ liệu:</strong> Các hàm <code>LEFT</code>, <code>MID</code>, <code>RIGHT</code> luôn trả về <strong>chuỗi văn bản (Text)</strong>. Vì cột <code>Mã hàng</code> ở <code>BangDieuTra!$A$5:$A$9</code> cũng là Text (<code>"G", "D", "S", "X", "T"</code>) nên <code>VLOOKUP</code> khớp chính xác 100%.</li>
+            <li><em>Mẹo mở rộng:</em> Nếu mã gốc là số (VD: <code>101-NK-KV1</code>) mà bảng tra lưu mã dạng số <code>101</code>, cần dùng <code>VALUE(LEFT(B4,3))</code> hoặc <code>LEFT(B4,3)*1</code> để chuyển về kiểu số trước khi <code>VLOOKUP</code>.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <span class="cheat-badge badge-blue">2. VLOOKUP kết hợp LEFT &amp; MID</span>
+          <h3>Dò Tên Hàng (Cột E) &amp; Đơn Giá (Cột G)</h3>
+          <div class="syntax-box">
+            E4: =VLOOKUP(LEFT(B4,1), BangDieuTra!$A$5:$D$9, 2, 0)<br/>
+            G4: =VLOOKUP(LEFT(B4,1), BangDieuTra!$A$5:$D$9, IF(MID(B4,3,2)="NK",3,4), 0)
+          </div>
+          <ul style="padding-left:18px; font-size:0.86rem;">
+            <li><strong>Bước 1:</strong> <code>LEFT(B4,1)</code> tách lấy mã hàng <code>"G"</code> làm giá trị dò tìm (<code>lookup_value</code>).</li>
+            <li><strong>Bước 2:</strong> Dò trong vùng <code>BangDieuTra!$A$5:$D$9</code> (nhớ bấm <span class="kbd">F4</span> khóa địa chỉ tuyệt đối).</li>
+            <li><strong>Bước 3:</strong> Ở cột G, dùng <code>IF(MID(B4,3,2)="NK", 3, 4)</code> để tự động lấy cột 3 (giá Nhập khẩu) hoặc cột 4 (giá Sản xuất).</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <span class="cheat-badge badge-amber">3. HLOOKUP kết hợp LEFT</span>
+          <h3>Dò Tỷ Lệ Giảm Giá Theo Hàng Ngang (Cột H)</h3>
+          <div class="syntax-box">
+            H4: =IF(D4>=150, HLOOKUP(LEFT(B4,1), BangDieuTra!$B$13:$F$14, 2, 0), 0)
+          </div>
+          <ul style="padding-left:18px; font-size:0.86rem;">
+            <li><strong>Bước 1:</strong> Kiểm tra điều kiện số lượng <code>D4 >= 150</code>.</li>
+            <li><strong>Bước 2:</strong> Nếu đạt, dùng <code>LEFT(B4,1)</code> dò trên dòng đầu tiên của <code>BangDieuTra!$B$13:$F$14</code> và lấy giá trị ở dòng số <code>2</code>.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <span class="cheat-badge badge-purple">4. INDEX + MATCH kết hợp LEFT &amp; RIGHT</span>
+          <h3>Tra Cước Vận Chuyển 2 Chiều (Cột I)</h3>
+          <div class="syntax-box">
+            I4: =INDEX(BangDieuTra!$B$18:$D$22, MATCH(LEFT(B4,1),BangDieuTra!$A$18:$A$22,0), MATCH(RIGHT(B4,3),BangDieuTra!$B$17:$D$17,0))
+          </div>
+          <ul style="padding-left:18px; font-size:0.86rem;">
+            <li><strong>Tìm dòng:</strong> <code>MATCH(LEFT(B4,1), BangDieuTra!$A$18:$A$22, 0)</code> xác định vị trí dòng của Mã hàng.</li>
+            <li><strong>Tìm cột:</strong> <code>MATCH(RIGHT(B4,3), BangDieuTra!$B$17:$D$17, 0)</code> xác định vị trí cột của Khu vực (<code>KV1</code>, <code>KV2</code>, <code>KV3</code>).</li>
+            <li><strong>Lấy giao điểm:</strong> <code>INDEX</code> trả về đơn giá vận chuyển tại đúng dòng và cột đó.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="clipboard-buffer" contenteditable="true" style="position:fixed; left:-9999px; top:0;"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       BƯỚC 2 (JS): KHAI BÁO CẤU TRÚC 3 SHEET & TÀI LIỆU COMMENT TỪNG CÔNG THỨC
+       ========================================================================== */
+    const SHEET_META = {
+      BaiLam: { cols: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"], rows: 12 },
+      BangDieuTra: { cols: ["A", "B", "C", "D", "E", "F"], rows: 22 },
+      ThongKe: { cols: ["A", "B", "C", "D"], rows: 19 }
+    };
+
+    const FORMULA_DOCS = {
+      VLOOKUP_TENHANG: {
+        title: "Bước 1 (Cột E): Tách Mã hàng bằng LEFT + Dò Tên hàng bằng VLOOKUP",
+        syntax: "=VLOOKUP(LEFT(B4,1),BangDieuTra!$A$5:$D$9,2,0)",
+        altSyntax: "=INDEX(BangDieuTra!$B$5:$B$9,MATCH(LEFT(B4,1),BangDieuTra!$A$5:$A$9,0))",
+        remoteSheet: "BangDieuTra",
+        remoteRange: "A5:D9",
+        stepComment: "Thao tác trên Excel: Gõ công thức tại E4 → nhấn Enter → đưa chuột vào góc dưới bên phải ô E4 (dấu + đen) và nháy đúp để sao chép xuống E11.",
+        desc: "Vì ô B4 chứa mã hỗn hợp (VD: G-NK-KV1), ta dùng LEFT(B4,1) để tách lấy 1 ký tự đầu tiên ('G') làm giá trị dò tìm trong Bảng điều tra 1.",
+        args: [
+          "LEFT(B4,1): Tách ký tự đầu tiên bên trái của B4 (Mã hàng).",
+          "BangDieuTra!$A$5:$D$9: Vùng bảng tra tại sheet BangDieuTra (khóa cố định bằng F4).",
+          "2: Lấy cột thứ 2 (Tên hàng); 0: Dò tìm chính xác tuyệt đối."
+        ]
+      },
+      MID_LOAIHANG: {
+        title: "Bước 2 (Cột F): Tách Mã loại bằng MID + Biện luận bằng IF",
+        syntax: '=IF(MID(B4,3,2)="NK","Nhập khẩu",IF(MID(B4,3,2)="SX","Sản xuất",""))',
+        stepComment: "Giải thích vị trí MID(B4,3,2): Ký tự 1 là Mã hàng, ký tự 2 là dấu '-', nên Mã loại ('NK' hoặc 'SX') bắt đầu từ vị trí thứ 3 và lấy 2 ký tự.",
+        desc: "Tách 2 ký tự ở giữa chuỗi B4 bằng MID(B4,3,2); nếu bằng 'NK' trả về 'Nhập khẩu', nếu bằng 'SX' trả về 'Sản xuất'.",
+        args: [
+          "MID(B4,3,2): Bắt đầu từ ký tự thứ 3, trích xuất 2 ký tự.",
+          'IF(...="NK","Nhập khẩu",...): Kiểm tra điều kiện loại hàng.'
+        ]
+      },
+      VLOOKUP_DONGIA: {
+        title: "Bước 3 (Cột G): Kết hợp LEFT + MID + VLOOKUP + IF để lấy Đơn giá",
+        syntax: '=VLOOKUP(LEFT(B4,1),BangDieuTra!$A$5:$D$9,IF(MID(B4,3,2)="NK",3,4),0)',
+        altSyntax: "=INDEX(BangDieuTra!$C$5:$D$9,MATCH(LEFT(B4,1),BangDieuTra!$A$5:$A$9,0),MATCH(F4,BangDieuTra!$C$4:$D$4,0))",
+        remoteSheet: "BangDieuTra",
+        remoteRange: "A5:D9",
+        stepComment: "Mẹo hay: Thay vì viết 2 hàm VLOOKUP dài dòng, ta lồng hàm IF(MID(B4,3,2)=\"NK\",3,4) ngay tại đối số thứ 3 (col_index_num) của VLOOKUP.",
+        desc: "Dò Mã hàng LEFT(B4,1) trong BangDieuTra!$A$5:$D$9; dựa vào MID(B4,3,2) để quyết định lấy đơn giá ở cột 3 (Nhập khẩu) hay cột 4 (Sản xuất).",
+        args: [
+          "LEFT(B4,1): Mã hàng cần tìm.",
+          'IF(MID(B4,3,2)="NK",3,4): Tự động chọn cột 3 nếu là NK, cột 4 nếu là SX.'
+        ]
+      },
+      HLOOKUP_GIAMGIA: {
+        title: "Bước 4 (Cột H): Tách Mã hàng bằng LEFT + Dò ngang bằng HLOOKUP",
+        syntax: "=IF(D4>=150,HLOOKUP(LEFT(B4,1),BangDieuTra!$B$13:$F$14,2,0),0)",
+        altSyntax: "=IF(D4>=150,INDEX(BangDieuTra!$B$14:$F$14,MATCH(LEFT(B4,1),BangDieuTra!$B$13:$F$13,0)),0)",
+        remoteSheet: "BangDieuTra",
+        remoteRange: "B13:F14",
+        stepComment: "Lưu ý khi dùng HLOOKUP: Bảng điều tra 2 bố trí mã hàng theo hàng ngang (B13:F13), nên ta dùng HLOOKUP và truyền hàng trả về là 2.",
+        desc: "Nếu Số lượng (D4) >= 150 thì dùng LEFT(B4,1) dò ngang trên Bảng điều tra 2 (BangDieuTra!$B$13:$F$14) và lấy tỷ lệ giảm giá ở hàng 2.",
+        args: [
+          "D4>=150: Điều kiện hưởng chiết khấu.",
+          "LEFT(B4,1): Tách mã hàng để dò trên hàng tiêu đề của bảng tra ngang.",
+          "2: Lấy dữ liệu tại hàng thứ 2 của vùng tra."
+        ]
+      },
+      INDEX_MATCH_CUOC: {
+        title: "Bước 5 (Cột I): Tách LEFT & RIGHT + Tra 2 chiều INDEX & MATCH",
+        syntax: "=INDEX(BangDieuTra!$B$18:$D$22,MATCH(LEFT(B4,1),BangDieuTra!$A$18:$A$22,0),MATCH(RIGHT(B4,3),BangDieuTra!$B$17:$D$17,0))",
+        altSyntax: "=INDEX(BangDieuTra!$B$18:$D$22,MATCH(LEFT(B4,1),BangDieuTra!$A$18:$A$22,0),MATCH(MID(B4,6,3),BangDieuTra!$B$17:$D$17,0))",
+        remoteSheet: "BangDieuTra",
+        remoteRange: "A17:D22",
+        stepComment: "Có thể thay RIGHT(B4,3) bằng MID(B4,6,3) đều tách ra được chuỗi 'KV1', 'KV2' hoặc 'KV3' ở cuối mã hỗn hợp.",
+        desc: "Dùng INDEX kết hợp 2 hàm MATCH tra giao điểm giữa dòng Mã hàng (LEFT(B4,1)) và cột Khu vực (RIGHT(B4,3)) trong Bảng điều tra 3.",
+        args: [
+          "BangDieuTra!$B$18:$D$22: Vùng lõi chứa mức cước vận chuyển.",
+          "MATCH(LEFT(B4,1),BangDieuTra!$A$18:$A$22,0): Tìm chỉ số dòng theo Mã hàng.",
+          "MATCH(RIGHT(B4,3),BangDieuTra!$B$17:$D$17,0): Tìm chỉ số cột theo Khu vực."
+        ]
+      },
+      THANHTIEN_FN: {
+        title: "Bước 6 (Cột J): Tính Thành tiền sau giảm giá + Cước vận chuyển",
+        syntax: "=D4*G4*(1-H4)+D4*I4",
+        stepComment: "Sau khi tính xong cột J, bôi đen J4:J11 → nhấn Ctrl + 1 → chọn Number (Use 1000 Separator) để định dạng dấu phân cách hàng nghìn.",
+        desc: "Thành tiền = Số lượng × Đơn giá × (1 - Giảm giá) + Số lượng × Đơn giá vận chuyển.",
+        args: [
+          "D4*G4*(1-H4): Tiền hàng đã trừ chiết khấu.",
+          "D4*I4: Tổng phí vận chuyển."
+        ]
+      },
+      SUM_TONG: {
+        title: "Tổng cộng toàn cột bằng hàm SUM",
+        syntax: "=SUM(J4:J11)",
+        stepComment: "Phím tắt Excel: Đặt con trỏ tại ô J12 và nhấn tổ hợp phím Alt + = để tự động chèn hàm SUM.",
+        desc: "Cộng tổng toàn bộ giá trị từ dòng 4 đến dòng 11.",
+        args: ["J4:J11: Vùng dữ liệu cần tính tổng."]
+      },
+      CROSS_SUMIF: {
+        title: "Thống kê doanh thu liên sheet bằng SUMIF",
+        syntax: "=SUMIF(BaiLam!$E$4:$E$11,B5,BaiLam!$J$4:$J$11)",
+        remoteSheet: "BaiLam",
+        remoteRange: "E4:J11",
+        stepComment: "Dữ liệu cột C (C5:C9) trên sheet ThongKe này chính là nguồn số liệu để vẽ Biểu đồ cột ở Tab 3.",
+        desc: "Tính tổng cột Thành tiền (BaiLam!$J$4:$J$11) cho các dòng có Tên hàng khớp với ô B5.",
+        args: [
+          "BaiLam!$E$4:$E$11: Cột Tên hàng trên sheet BaiLam.",
+          "B5: Tên hàng điều kiện.",
+          "BaiLam!$J$4:$J$11: Cột Thành tiền cần cộng tổng."
+        ]
+      },
+      CROSS_SUMIF_WILDCARD: {
+        title: "SUMIF với ký tự đại diện '*' trên cột Mã hàng hỗn hợp",
+        syntax: '=SUMIF(BaiLam!$B$4:$B$11,"*"&A17,BaiLam!$J$4:$J$11)',
+        remoteSheet: "BaiLam",
+        remoteRange: "B4:J11",
+        stepComment: "Mẹo nâng cao: Trong BaiLam, mã khu vực nằm cuối chuỗi 'G-NK-KV1'. Dùng điều kiện \"*\"&A17 giúp SUMIF tự khớp mọi mã kết thúc bằng 'KV1' mà không cần tách cột!",
+        desc: "Cộng tổng Thành tiền cho tất cả các dòng có Mã hàng hỗn hợp (BaiLam!$B$4:$B$11) kết thúc bằng mã khu vực tại A17 (VD: *KV1).",
+        args: [
+          "BaiLam!$B$4:$B$11: Cột Mã hàng hỗn hợp trên sheet BaiLam.",
+          '"*"&A17: Ghép dấu sao (*) với ô A17 thành chuỗi "*KV1" (bất kỳ ký tự nào đứng trước KV1).',
+          "BaiLam!$J$4:$J$11: Cột Thành tiền cần tính tổng."
+        ]
+      },
+      CROSS_COUNTIF: {
+        title: "Đếm số đơn hàng liên sheet bằng COUNTIF",
+        syntax: "=COUNTIF(BaiLam!$E$4:$E$11,B5)",
+        remoteSheet: "BaiLam",
+        remoteRange: "E4:E11",
+        stepComment: "Đếm số lần xuất hiện của mặt hàng B5 trong bảng chính BaiLam.",
+        desc: "Đếm số đơn hàng của mặt hàng B5 trên sheet BaiLam.",
+        args: [
+          "BaiLam!$E$4:$E$11: Vùng điều kiện Tên hàng.",
+          "B5: Điều kiện cần đếm."
+        ]
+      },
+      CROSS_COUNTIF_WILDCARD: {
+        title: "COUNTIF với ký tự đại diện '*' trên Mã hàng hỗn hợp",
+        syntax: '=COUNTIF(BaiLam!$B$4:$B$11,"*"&A17)',
+        remoteSheet: "BaiLam",
+        remoteRange: "B4:B11",
+        stepComment: "Dùng dấu * đại diện cho phần tiền tố phía trước mã khu vực.",
+        desc: "Đếm số đơn hàng có Mã hàng hỗn hợp kết thúc bằng mã khu vực ở ô A17.",
+        args: [
+          "BaiLam!$B$4:$B$11: Cột Mã hàng hỗn hợp.",
+          '"*"&A17: Chuỗi điều kiện có ký tự đại diện.'
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       BƯỚC 3 (JS): KHỞI TẠO DỮ LIỆU MẪU CHO 3 SHEET (BAILAM, BANGDIEUTRA, THONGKE)
+       ========================================================================== */
+    function createInitialWorkbook() {
+      const wb = {
+        BaiLam: {},
+        BangDieuTra: {},
+        ThongKe: {}
+      };
+
+      const set = (sheet, coord, raw, meta = {}) => {
+        wb[sheet][coord] = { raw, ...meta };
+      };
+
+      // ================= SHEET 1: BaiLam (BẢNG CHÍNH — CÓ MÃ HÀNG HỖN HỢP) =================
+      set("BaiLam", "A1", "BẢNG TÍNH CHÍNH (SHEET BAILAM) — TÁCH MÃ HÀNG HỖN HỢP (LEFT, MID, RIGHT) ĐỂ DÒ SANG BANGDIEUTRA", { type: "title", colspan: 10 });
+
+      const headersBaiLam = [
+        "STT",
+        "Mã hàng hỗn hợp",
+        "Ngày bán",
+        "Số lượng",
+        "Tên hàng (LEFT+VLOOKUP)",
+        "Loại hàng (MID+IF)",
+        "Đơn giá (VLOOKUP+IF)",
+        "Giảm giá (LEFT+HLOOKUP)",
+        "Cước VC/ĐV (INDEX+MATCH)",
+        "Thành tiền (VND)"
+      ];
+      headersBaiLam.forEach((h, i) => set("BaiLam", `${SHEET_META.BaiLam.cols[i]}3`, h, { type: "header" }));
+
+      // Dữ liệu gốc: [STT, Mã hỗn hợp (MãHàng-MãLoại-KhuVực), Ngày bán, Số lượng]
+      const rowsData = [
+        [1, "G-NK-KV1", "15/01/2026", 160],
+        [2, "D-SX-KV2", "20/02/2026", 90],
+        [3, "S-NK-KV3", "10/03/2026", 200],
+        [4, "X-SX-KV1", "05/02/2026", 120],
+        [5, "T-NK-KV2", "18/04/2026", 180],
+        [6, "G-SX-KV3", "25/03/2026", 100],
+        [7, "S-SX-KV1", "12/05/2026", 150],
+        [8, "X-NK-KV2", "28/04/2026", 80]
+      ];
+
+      rowsData.forEach((r, idx) => {
+        const row = 4 + idx;
+        set("BaiLam", `A${row}`, r[0], { editable: true, align: "center", isNum: true });
+        set("BaiLam", `B${row}`, r[1], { editable: true, align: "center", isComposite: true });
+        set("BaiLam", `C${row}`, r[2], { editable: true, align: "center" });
+        set("BaiLam", `D${row}`, r[3], { editable: true, align: "right", isNum: true });
+
+        // Cột E: Tách LEFT(B4,1) để VLOOKUP Tên hàng
+        set("BaiLam", `E${row}`, `=VLOOKUP(LEFT(B${row},1),BangDieuTra!$A$5:$D$9,2,0)`, { crossSheet: true, fnTag: "VLOOKUP_TENHANG" });
+        // Cột F: Tách MID(B4,3,2) để xác định Loại hàng
+        set("BaiLam", `F${row}`, `=IF(MID(B${row},3,2)="NK","Nhập khẩu",IF(MID(B${row},3,2)="SX","Sản xuất",""))`, { align: "center", fnTag: "MID_LOAIHANG" });
+        // Cột G: Tách LEFT(B4,1) & MID(B4,3,2) để VLOOKUP Đơn giá
+        set("BaiLam", `G${row}`, `=VLOOKUP(LEFT(B${row},1),BangDieuTra!$A$5:$D$9,IF(MID(B${row},3,2)="NK",3,4),0)`, { crossSheet: true, align: "right", isNum: true, fnTag: "VLOOKUP_DONGIA" });
+        // Cột H: Tách LEFT(B4,1) để HLOOKUP Tỷ lệ giảm giá
+        set("BaiLam", `H${row}`, `=IF(D${row}>=150,HLOOKUP(LEFT(B${row},1),BangDieuTra!$B$13:$F$14,2,0),0)`, { crossSheet: true, align: "right", isPct: true, fnTag: "HLOOKUP_GIAMGIA" });
+        // Cột I: Tách LEFT(B4,1) & RIGHT(B4,3) để INDEX + MATCH 2 chiều Cước vận chuyển
+        set("BaiLam", `I${row}`, `=INDEX(BangDieuTra!$B$18:$D$22,MATCH(LEFT(B${row},1),BangDieuTra!$A$18:$A$22,0),MATCH(RIGHT(B${row},3),BangDieuTra!$B$17:$D$17,0))`, { crossSheet: true, align: "right", isNum: true, fnTag: "INDEX_MATCH_CUOC" });
+        // Cột J: Thành tiền
+        set("BaiLam", `J${row}`, `=D${row}*G${row}*(1-H${row})+D${row}*I${row}`, { align: "right", isNum: true, fnTag: "THANHTIEN_FN" });
+      });
+
+      set("BaiLam", "A12", "TỔNG CỘNG TOÀN BẢNG", { type: "subheader", colspan: 3 });
+      set("BaiLam", "D12", "=SUM(D4:D11)", { align: "right", isNum: true, fnTag: "SUM_TONG" });
+      set("BaiLam", "E12", "Trung bình đơn:", { type: "subheader", colspan: 2 });
+      set("BaiLam", "G12", "=AVERAGE(J4:J11)", { align: "right", isNum: true, colspan: 2 });
+      set("BaiLam", "I12", "Tổng cộng:", { type: "subheader" });
+      set("BaiLam", "J12", "=SUM(J4:J11)", { align: "right", isNum: true, fnTag: "SUM_TONG" });
+
+      // ================= SHEET 2: BangDieuTra (3 BẢNG TRA CỨU) =================
+      set("BangDieuTra", "A1", "SHEET BANGDIEUTRA — DỮ LIỆU TRA CỨU CHO BẢNG CHÍNH (BAILAM)", { type: "title", colspan: 6 });
+
+      // Bảng 1: VLOOKUP
+      set("BangDieuTra", "A3", "1. BẢNG ĐIỀU TRA HÀNG HÓA & ĐƠN GIÁ (VLOOKUP — VÙNG A5:D9)", { type: "title-blue", colspan: 4 });
+      set("BangDieuTra", "E3", "Comment hướng dẫn tra cứu", { type: "subheader", colspan: 2 });
+
+      set("BangDieuTra", "A4", "Mã hàng", { type: "header" });
+      set("BangDieuTra", "B4", "Tên hàng", { type: "header" });
+      set("BangDieuTra", "C4", "Nhập khẩu", { type: "header" });
+      set("BangDieuTra", "D4", "Sản xuất", { type: "header" });
+      set("BangDieuTra", "E4", "Dùng LEFT(B4,1) ở BaiLam để khớp cột A", { type: "note", colspan: 2 });
+
+      const table1 = [
+        ["G", "Gạch ống Tuynel", 120000, 105000, "Cột 2: Tên hàng | Cột 3: NK | Cột 4: SX"],
+        ["D", "Đá xây dựng 1x2", 350000, 310000, "IF(MID(B4,3,2)=\"NK\", 3, 4) chọn cột đơn giá"],
+        ["S", "Sắt xây dựng Phi 12", 480000, 440000, "Sửa đơn giá tại đây → BaiLam tự tính lại"],
+        ["X", "Xi măng Hà Tiên", 95000, 88000, "Khóa vùng $A$5:$D$9 bằng phím F4"],
+        ["T", "Thép cuộn Việt Nhật", 520000, 490000, "Tham số cuối = 0 (dò chính xác tuyệt đối)"]
+      ];
+      table1.forEach((item, i) => {
+        const r = 5 + i;
+        set("BangDieuTra", `A${r}`, item[0], { editable: true, align: "center" });
+        set("BangDieuTra", `B${r}`, item[1], { editable: true });
+        set("BangDieuTra", `C${r}`, item[2], { editable: true, align: "right", isNum: true });
+        set("BangDieuTra", `D${r}`, item[3], { editable: true, align: "right", isNum: true });
+        set("BangDieuTra", `E${r}`, item[4], { type: "note", colspan: 2 });
+      });
+
+      // Bảng 2: HLOOKUP
+      set("BangDieuTra", "A11", "2. BẢNG ĐIỀU TRA GIẢM GIÁ KHI SỐ LƯỢNG >= 150 (HLOOKUP — VÙNG B13:F14)", { type: "title-amber", colspan: 6 });
+      set("BangDieuTra", "A13", "Mã hàng", { type: "header" });
+      set("BangDieuTra", "B13", "G", { editable: true, align: "center", type: "header" });
+      set("BangDieuTra", "C13", "D", { editable: true, align: "center", type: "header" });
+      set("BangDieuTra", "D13", "S", { editable: true, align: "center", type: "header" });
+      set("BangDieuTra", "E13", "X", { editable: true, align: "center", type: "header" });
+      set("BangDieuTra", "F13", "T", { editable: true, align: "center", type: "header" });
+
+      set("BangDieuTra", "A14", "Tỷ lệ giảm giá", { type: "subheader" });
+      set("BangDieuTra", "B14", 0.05, { editable: true, align: "right", isPct: true });
+      set("BangDieuTra", "C14", 0.04, { editable: true, align: "right", isPct: true });
+      set("BangDieuTra", "D14", 0.08, { editable: true, align: "right", isPct: true });
+      set("BangDieuTra", "E14", 0.03, { editable: true, align: "right", isPct: true });
+      set("BangDieuTra", "F14", 0.06, { editable: true, align: "right", isPct: true });
+
+      // Bảng 3: INDEX + MATCH 2 chiều
+      set("BangDieuTra", "A16", "3. BẢNG ĐIỀU TRA ĐƠN GIÁ VẬN CHUYỂN THEO MÃ HÀNG & KHU VỰC (INDEX + MATCH — VÙNG B18:D22)", { type: "title-purple", colspan: 6 });
+      set("BangDieuTra", "A17", "Mã hàng \\ Khu vực", { type: "header" });
+      set("BangDieuTra", "B17", "KV1", { editable: true, align: "center", type: "header" });
+      set("BangDieuTra", "C17", "KV2", { editable: true, align: "center", type: "header" });
+      set("BangDieuTra", "D17", "KV3", { editable: true, align: "center", type: "header" });
+      set("BangDieuTra", "E17", "Comment tra 2 chiều INDEX + MATCH", { type: "subheader", colspan: 2 });
+
+      const table3 = [
+        ["G", 5000, 8000, 12000, "Dòng = MATCH(LEFT(B4,1), $A$18:$A$22, 0)"],
+        ["D", 15000, 22000, 30000, "Cột = MATCH(RIGHT(B4,3), $B$17:$D$17, 0)"],
+        ["S", 10000, 16000, 24000, "Vùng lõi = BangDieuTra!$B$18:$D$22"],
+        ["X", 6000, 9000, 14000, "Có thể thay RIGHT(B4,3) bằng MID(B4,6,3)"],
+        ["T", 12000, 18000, 26000, "Sửa cước ở đây → Cột I BaiLam đổi ngay"]
+      ];
+      table3.forEach((item, i) => {
+        const r = 18 + i;
+        set("BangDieuTra", `A${r}`, item[0], { editable: true, align: "center", type: "subheader" });
+        set("BangDieuTra", `B${r}`, item[1], { editable: true, align: "right", isNum: true });
+        set("BangDieuTra", `C${r}`, item[2], { editable: true, align: "right", isNum: true });
+        set("BangDieuTra", `D${r}`, item[3], { editable: true, align: "right", isNum: true });
+        set("BangDieuTra", `E${r}`, item[4], { type: "note", colspan: 2 });
+      });
+
+      // ================= SHEET 3: ThongKe (BÁO CÁO & DỮ LIỆU VẼ BIỂU ĐỒ) =================
+      set("ThongKe", "A1", "SHEET THONGKE — TỔNG HỢP BÁO CÁO LIÊN SHEET & NGUỒN DỮ LIỆU VẼ BIỂU ĐỒ", { type: "title", colspan: 4 });
+      set("ThongKe", "A3", "1. THỐNG KÊ THEO TÊN HÀNG (BÔI ĐEN B4:C9 ĐỂ VẼ BIỂU ĐỒ CỘT)", { type: "title-blue", colspan: 4 });
+      set("ThongKe", "A4", "Mã hàng", { type: "header" });
+      set("ThongKe", "B4", "Tên hàng", { type: "header" });
+      set("ThongKe", "C4", "Tổng thành tiền (SUMIF)", { type: "header" });
+      set("ThongKe", "D4", "Số đơn hàng (COUNTIF)", { type: "header" });
+
+      const statItems = [
+        ["G", "Gạch ống Tuynel"],
+        ["D", "Đá xây dựng 1x2"],
+        ["S", "Sắt xây dựng Phi 12"],
+        ["X", "Xi măng Hà Tiên"],
+        ["T", "Thép cuộn Việt Nhật"]
+      ];
+      statItems.forEach((st, i) => {
+        const r = 5 + i;
+        set("ThongKe", `A${r}`, st[0], { align: "center" });
+        set("ThongKe", `B${r}`, st[1]);
+        set("ThongKe", `C${r}`, `=SUMIF(BaiLam!$E$4:$E$11,B${r},BaiLam!$J$4:$J$11)`, { crossSheet: true, align: "right", isNum: true, fnTag: "CROSS_SUMIF" });
+        set("ThongKe", `D${r}`, `=COUNTIF(BaiLam!$E$4:$E$11,B${r})`, { crossSheet: true, align: "center", isNum: true, fnTag: "CROSS_COUNTIF" });
+      });
+
+      set("ThongKe", "A10", "TỔNG CỘNG", { type: "subheader", colspan: 2 });
+      set("ThongKe", "C10", "=SUM(C5:C9)", { align: "right", isNum: true, fnTag: "SUM_TONG" });
+      set("ThongKe", "D10", "=SUM(D5:D9)", { align: "center", isNum: true });
+
+      set("ThongKe", "A12", "2. THỐNG KÊ THEO LOẠI HÀNG (GIỮ CTRL CHỌN A13:A14 & C13:C14 VẼ BIỂU ĐỒ TRÒN)", { type: "title-amber", colspan: 4 });
+      set("ThongKe", "A13", "Nhập khẩu", { align: "center", type: "header" });
+      set("ThongKe", "B13", "Tổng doanh thu hàng Nhập khẩu", {});
+      set("ThongKe", "C13", "=SUMIF(BaiLam!$F$4:$F$11,A13,BaiLam!$J$4:$J$11)", { crossSheet: true, align: "right", isNum: true, fnTag: "CROSS_SUMIF" });
+      set("ThongKe", "D13", "=COUNTIF(BaiLam!$F$4:$F$11,A13)", { crossSheet: true, align: "center", isNum: true, fnTag: "CROSS_COUNTIF" });
+
+      set("ThongKe", "A14", "Sản xuất", { align: "center", type: "header" });
+      set("ThongKe", "B14", "Tổng doanh thu hàng Sản xuất", {});
+      set("ThongKe", "C14", "=SUMIF(BaiLam!$F$4:$F$11,A14,BaiLam!$J$4:$J$11)", { crossSheet: true, align: "right", isNum: true, fnTag: "CROSS_SUMIF" });
+      set("ThongKe", "D14", "=COUNTIF(BaiLam!$F$4:$F$11,A14)", { crossSheet: true, align: "center", isNum: true, fnTag: "CROSS_COUNTIF" });
+
+      set("ThongKe", "A16", "3. THỐNG KÊ THEO KHU VỰC DÙNG WILDCARD '*' TRÊN MÃ HỖN HỢP", { type: "title-purple", colspan: 4 });
+      const areas = [
+        ["KV1", "Khu vực 1 (Nội thành)"],
+        ["KV2", "Khu vực 2 (Ngoại thành)"],
+        ["KV3", "Khu vực 3 (Liên tỉnh)"]
+      ];
+      areas.forEach((ar, i) => {
+        const r = 17 + i;
+        set("ThongKe", `A${r}`, ar[0], { align: "center", type: "header" });
+        set("ThongKe", `B${r}`, ar[1]);
+        set("ThongKe", `C${r}`, `=SUMIF(BaiLam!$B$4:$B$11,"*"&A${r},BaiLam!$J$4:$J$11)`, { crossSheet: true, align: "right", isNum: true, fnTag: "CROSS_SUMIF_WILDCARD" });
+        set("ThongKe", `D${r}`, `=COUNTIF(BaiLam!$B$4:$B$11,"*"&A${r})`, { crossSheet: true, align: "center", isNum: true, fnTag: "CROSS_COUNTIF_WILDCARD" });
+      });
+
+      return wb;
+    }
+
+    let workbook = createInitialWorkbook();
+    let activeSheet = "BaiLam";
+    let selectedCoord = "E4";
+    let remoteHighlight = null;
+
+    /* ==========================================================================
+       BƯỚC 4 (JS): BỘ MÁY TÍNH TOÁN CÔNG THỨC EXCEL TRỰC TIẾP TRÊN TRÌNH DUYỆT
+       Hỗ trợ: LEFT, MID, RIGHT, VLOOKUP, HLOOKUP, INDEX, MATCH, IF, SUM, AVERAGE,
+       SUMIF, COUNTIF, toán tử nối chuỗi &, và ký tự đại diện (*, ?)
+       ========================================================================== */
+    function colToIdx(colStr) {
+      let n = 0;
+      for (let i = 0; i < colStr.length; i++) n = n * 26 + (colStr.charCodeAt(i) - 64);
+      return n - 1;
+    }
+
+    function idxToCol(idx) {
+      let s = "";
+      idx++;
+      while (idx > 0) {
+        const mod = (idx - 1) % 26;
+        s = String.fromCharCode(65 + mod) + s;
+        idx = Math.floor((idx - mod) / 26);
+      }
+      return s;
+    }
+
+    function parseRefToken(token, defaultSheet) {
+      let sheet = defaultSheet;
+      let refPart = token.trim();
+      const bangIdx = refPart.indexOf("!");
+      if (bangIdx !== -1) {
+        sheet = refPart.slice(0, bangIdx).replace(/^'|'$/g, "").trim();
+        refPart = refPart.slice(bangIdx + 1).trim();
+      }
+      return { sheet, refPart };
+    }
+
+    function parseCoord(coord) {
+      const clean = coord.replace(/\$/g, "").trim().toUpperCase();
+      const m = clean.match(/^([A-Z]+)(\d+)$/);
+      if (!m) return null;
+      return { col: colToIdx(m[1]), row: parseInt(m[2], 10) };
+    }
+
+    function expandRange(rangeToken, defaultSheet) {
+      const { sheet, refPart } = parseRefToken(rangeToken, defaultSheet);
+      const parts = refPart.replace(/\$/g, "").split(":");
+      if (parts.length !== 2) return [];
+      const start = parseCoord(parts[0]);
+      const end = parseCoord(parts[1]);
+      if (!start || !end) return [];
+      const list = [];
+      for (let r = Math.min(start.row, end.row); r <= Math.max(start.row, end.row); r++) {
+        for (let c = Math.min(start.col, end.col); c <= Math.max(start.col, end.col); c++) {
+          list.push({ sheet, coord: `${idxToCol(c)}${r}` });
+        }
+      }
+      return list;
+    }
+
+    function getRangeMatrix(rangeToken, defaultSheet, visited = new Set()) {
+      const { sheet, refPart } = parseRefToken(rangeToken, defaultSheet);
+      const parts = refPart.replace(/\$/g, "").split(":");
+      const start = parseCoord(parts[0]);
+      const end = parseCoord(parts[1]);
+      if (!start || !end) return [];
+      const matrix = [];
+      for (let r = Math.min(start.row, end.row); r <= Math.max(start.row, end.row); r++) {
+        const rowArr = [];
+        for (let c = Math.min(start.col, end.col); c <= Math.max(start.col, end.col); c++) {
+          rowArr.push(getCellValue(sheet, `${idxToCol(c)}${r}`, visited));
+        }
+        matrix.push(rowArr);
+      }
+      return matrix;
+    }
+
+    function splitArgs(argString) {
+      const args = [];
+      let current = "";
+      let depth = 0;
+      let inQuotes = false;
+      for (let i = 0; i < argString.length; i++) {
+        const ch = argString[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+          current += ch;
+        } else if (!inQuotes) {
+          if (ch === "(") { depth++; current += ch; }
+          else if (ch === ")") { depth--; current += ch; }
+          else if (ch === "," && depth === 0) { args.push(current.trim()); current = ""; }
+          else current += ch;
+        } else {
+          current += ch;
+        }
+      }
+      if (current.trim() !== "") args.push(current.trim());
+      return args;
+    }
+
+    function matchesCriteria(val, criteria) {
+      const critStr = String(criteria).trim();
+      const opMatch = critStr.match(/^(>=|<=|<>|>|<|=)(.*)$/);
+      if (opMatch) {
+        const op = opMatch[1];
+        const targetRaw = opMatch[2].trim();
+        const targetNum = Number(targetRaw);
+        const valNum = Number(val);
+        if (!isNaN(targetNum) && !isNaN(valNum) && val !== "") {
+          if (op === ">=") return valNum >= targetNum;
+          if (op === "<=") return valNum <= targetNum;
+          if (op === "<>") return valNum !== targetNum;
+          if (op === ">") return valNum > targetNum;
+          if (op === "<") return valNum < targetNum;
+          if (op === "=") return valNum === targetNum;
+        }
+        if (op === "=") return String(val).toLowerCase() === targetRaw.toLowerCase();
+        if (op === "<>") return String(val).toLowerCase() !== targetRaw.toLowerCase();
+      }
+      if (critStr.includes("*") || critStr.includes("?")) {
+        const escaped = critStr.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+        const rx = new RegExp(`^${escaped}$`, "i");
+        return rx.test(String(val));
+      }
+      return String(val).toLowerCase() === critStr.toLowerCase();
+    }
+
+    function evalExpr(expr, currentSheet, visited = new Set()) {
+      expr = expr.trim();
+      if (expr === "") return "";
+
+      if (expr.startsWith("(") && expr.endsWith(")")) {
+        let d = 0, wraps = true, inQ = false;
+        for (let i = 0; i < expr.length; i++) {
+          if (expr[i] === '"') inQ = !inQ;
+          if (!inQ) {
+            if (expr[i] === "(") d++;
+            else if (expr[i] === ")") {
+              d--;
+              if (d === 0 && i < expr.length - 1) { wraps = false; break; }
+            }
+          }
+        }
+        if (wraps) return evalExpr(expr.slice(1, -1), currentSheet, visited);
+      }
+
+      if (expr.startsWith('"') && expr.endsWith('"') && expr.length >= 2) {
+        let qCount = 0;
+        for (let i = 0; i < expr.length; i++) if (expr[i] === '"') qCount++;
+        if (qCount === 2) return expr.slice(1, -1);
+      }
+
+      if (!isNaN(Number(expr))) return Number(expr);
+
+      if (/^(?:'[^']+'|[A-Za-z0-9_]+!)?\$?[A-Z]+\$?\d+$/i.test(expr)) {
+        const { sheet, refPart } = parseRefToken(expr, currentSheet);
+        return getCellValue(sheet, refPart, visited);
+      }
+
+      const fnMatch = expr.match(/^([A-Z0-9_]+)\((.*)\)$/i);
+      if (fnMatch) {
+        const fnName = fnMatch[1].toUpperCase();
+        const rawArgs = fnMatch[2];
+        let depth = 0, wrapsAll = true, inQ = false;
+        for (let i = fnName.length; i < expr.length; i++) {
+          const c = expr[i];
+          if (c === '"') inQ = !inQ;
+          if (!inQ) {
+            if (c === "(") depth++;
+            else if (c === ")") {
+              depth--;
+              if (depth === 0 && i < expr.length - 1) { wrapsAll = false; break; }
+            }
+          }
+        }
+
+        if (wrapsAll) {
+          const args = splitArgs(rawArgs);
+
+          // --- CÁC HÀM XỬ LÝ CHUỖI: LEFT, MID, RIGHT ---
+          if (fnName === "LEFT") {
+            const text = String(evalExpr(args[0], currentSheet, visited));
+            const numChars = args[1] !== undefined ? Number(evalExpr(args[1], currentSheet, visited)) : 1;
+            return text.slice(0, Math.max(0, numChars));
+          }
+
+          if (fnName === "MID") {
+            const text = String(evalExpr(args[0], currentSheet, visited));
+            const startNum = Number(evalExpr(args[1], currentSheet, visited));
+            const numChars = Number(evalExpr(args[2], currentSheet, visited));
+            if (startNum < 1) return "#VALUE!";
+            return text.slice(startNum - 1, startNum - 1 + Math.max(0, numChars));
+          }
+
+          if (fnName === "RIGHT") {
+            const text = String(evalExpr(args[0], currentSheet, visited));
+            const numChars = args[1] !== undefined ? Number(evalExpr(args[1], currentSheet, visited)) : 1;
+            if (numChars <= 0) return "";
+            return text.slice(-numChars);
+          }
+
+          // --- CÁC HÀM THỐNG KÊ & TÍNH TOÁN ---
+          if (fnName === "SUM") {
+            let sum = 0;
+            args.forEach((a) => {
+              if (a.includes(":")) {
+                expandRange(a, currentSheet).forEach((item) => {
+                  const v = getCellValue(item.sheet, item.coord, visited);
+                  if (typeof v === "number") sum += v;
+                });
+              } else {
+                const v = evalExpr(a, currentSheet, visited);
+                if (typeof v === "number") sum += v;
+              }
+            });
+            return sum;
+          }
+
+          if (fnName === "AVERAGE") {
+            let sum = 0, cnt = 0;
+            args.forEach((a) => {
+              if (a.includes(":")) {
+                expandRange(a, currentSheet).forEach((item) => {
+                  const v = getCellValue(item.sheet, item.coord, visited);
+                  if (typeof v === "number") { sum += v; cnt++; }
+                });
+              } else {
+                const v = evalExpr(a, currentSheet, visited);
+                if (typeof v === "number") { sum += v; cnt++; }
+              }
+            });
+            return cnt === 0 ? 0 : Math.round(sum / cnt);
+          }
+
+          if (fnName === "COUNTIF") {
+            const rangeItems = expandRange(args[0], currentSheet);
+            const crit = evalExpr(args[1], currentSheet, visited);
+            let cnt = 0;
+            rangeItems.forEach((item) => {
+              if (matchesCriteria(getCellValue(item.sheet, item.coord, visited), crit)) cnt++;
+            });
+            return cnt;
+          }
+
+          if (fnName === "SUMIF") {
+            const rangeItems = expandRange(args[0], currentSheet);
+            const crit = evalExpr(args[1], currentSheet, visited);
+            const sumItems = args[2] ? expandRange(args[2], currentSheet) : rangeItems;
+            let total = 0;
+            rangeItems.forEach((item, idx) => {
+              if (matchesCriteria(getCellValue(item.sheet, item.coord, visited), crit)) {
+                const target = sumItems[idx];
+                if (target) {
+                  const val = getCellValue(target.sheet, target.coord, visited);
+                  if (typeof val === "number") total += val;
+                }
+              }
+            });
+            return total;
+          }
+
+          if (fnName === "IF") {
+            const cond = evalCondition(args[0], currentSheet, visited);
+            return cond
+              ? evalExpr(args[1], currentSheet, visited)
+              : (args[2] !== undefined ? evalExpr(args[2], currentSheet, visited) : false);
+          }
+
+          // --- CÁC HÀM TRA CỨU: VLOOKUP, HLOOKUP, MATCH, INDEX ---
+          if (fnName === "VLOOKUP") {
+            const lookupVal = evalExpr(args[0], currentSheet, visited);
+            if (typeof lookupVal === "string" && lookupVal.startsWith("#")) return lookupVal;
+            const matrix = getRangeMatrix(args[1], currentSheet, visited);
+            const colIdx = Number(evalExpr(args[2], currentSheet, visited)) - 1;
+            for (const row of matrix) {
+              if (String(row[0]).toLowerCase() === String(lookupVal).toLowerCase()) {
+                return row[colIdx] !== undefined ? row[colIdx] : "#REF!";
+              }
+            }
+            return "#N/A";
+          }
+
+          if (fnName === "HLOOKUP") {
+            const lookupVal = evalExpr(args[0], currentSheet, visited);
+            if (typeof lookupVal === "string" && lookupVal.startsWith("#")) return lookupVal;
+            const matrix = getRangeMatrix(args[1], currentSheet, visited);
+            const rowIdx = Number(evalExpr(args[2], currentSheet, visited)) - 1;
+            if (!matrix.length) return "#REF!";
+            for (let c = 0; c < matrix[0].length; c++) {
+              if (String(matrix[0][c]).toLowerCase() === String(lookupVal).toLowerCase()) {
+                return matrix[rowIdx] && matrix[rowIdx][c] !== undefined ? matrix[rowIdx][c] : "#REF!";
+              }
+            }
+            return "#N/A";
+          }
+
+          if (fnName === "MATCH") {
+            const lookupVal = evalExpr(args[0], currentSheet, visited);
+            if (typeof lookupVal === "string" && lookupVal.startsWith("#")) return lookupVal;
+            const matrix = getRangeMatrix(args[1], currentSheet, visited);
+            if (!matrix.length) return "#N/A";
+            const flat = matrix.length === 1 ? matrix[0] : matrix.map((r) => r[0]);
+            for (let i = 0; i < flat.length; i++) {
+              if (String(flat[i]).toLowerCase() === String(lookupVal).toLowerCase()) {
+                return i + 1;
+              }
+            }
+            return "#N/A";
+          }
+
+          if (fnName === "INDEX") {
+            const matrix = getRangeMatrix(args[0], currentSheet, visited);
+            if (!matrix.length) return "#REF!";
+            const rArg = evalExpr(args[1], currentSheet, visited);
+            if (typeof rArg === "string" && rArg.startsWith("#")) return rArg;
+            const rowIdx = Number(rArg) - 1;
+
+            if (args[2] === undefined) {
+              if (matrix.length === 1) {
+                return matrix[0][rowIdx] !== undefined ? matrix[0][rowIdx] : "#REF!";
+              }
+              return matrix[rowIdx] && matrix[rowIdx][0] !== undefined ? matrix[rowIdx][0] : "#REF!";
+            }
+
+            const cArg = evalExpr(args[2], currentSheet, visited);
+            if (typeof cArg === "string" && cArg.startsWith("#")) return cArg;
+            const colIdx = Number(cArg) - 1;
+            if (!matrix[rowIdx] || matrix[rowIdx][colIdx] === undefined) return "#REF!";
+            return matrix[rowIdx][colIdx];
+          }
+        }
+      }
+
+      // Toán tử nối chuỗi (&) có độ ưu tiên thấp hơn phép toán số học
+      {
+        let depth = 0, inQ = false;
+        for (let i = expr.length - 1; i > 0; i--) {
+          const ch = expr[i];
+          if (ch === '"') inQ = !inQ;
+          if (!inQ) {
+            if (ch === ")") depth++;
+            else if (ch === "(") depth--;
+            else if (depth === 0 && ch === "&") {
+              const left = evalExpr(expr.slice(0, i), currentSheet, visited);
+              const right = evalExpr(expr.slice(i + 1), currentSheet, visited);
+              return String(left) + String(right);
+            }
+          }
+        }
+      }
+
+      // Toán tử số học (+, -, *, /)
+      for (const ops of [["+", "-"], ["*", "/"]]) {
+        let depth = 0, inQ = false;
+        for (let i = expr.length - 1; i > 0; i--) {
+          const ch = expr[i];
+          if (ch === '"') inQ = !inQ;
+          if (!inQ) {
+            if (ch === ")") depth++;
+            else if (ch === "(") depth--;
+            else if (depth === 0 && ops.includes(ch)) {
+              const left = evalExpr(expr.slice(0, i), currentSheet, visited);
+              const right = evalExpr(expr.slice(i + 1), currentSheet, visited);
+              if (typeof left === "string" && left.startsWith("#")) return left;
+              if (typeof right === "string" && right.startsWith("#")) return right;
+              if (ch === "+") return Number(left) + Number(right);
+              if (ch === "-") return Number(left) - Number(right);
+              if (ch === "*") return Number(left) * Number(right);
+              if (ch === "/") return Number(right) === 0 ? "#DIV/0!" : Number(left) / Number(right);
+            }
+          }
+        }
+      }
+
+      return expr;
+    }
+
+    function evalCondition(condStr, currentSheet, visited) {
+      const m = condStr.match(/^(.*?)(>=|<=|<>|>|<|=)(.*)$/);
+      if (!m) return Boolean(evalExpr(condStr, currentSheet, visited));
+      const left = evalExpr(m[1], currentSheet, visited);
+      const op = m[2];
+      const right = evalExpr(m[3], currentSheet, visited);
+      if (op === ">=") return Number(left) >= Number(right);
+      if (op === "<=") return Number(left) <= Number(right);
+      if (op === ">") return Number(left) > Number(right);
+      if (op === "<") return Number(left) < Number(right);
+      if (op === "=") return String(left).toLowerCase() === String(right).toLowerCase();
+      if (op === "<>") return String(left).toLowerCase() !== String(right).toLowerCase();
+      return false;
+    }
+
+    function getCellValue(sheetName, coord, visited = new Set()) {
+      const sData = workbook[sheetName];
+      if (!sData) return "#REF!";
+      const cleanCoord = coord.replace(/\$/g, "").toUpperCase();
+      const visitKey = `${sheetName}!${cleanCoord}`;
+      if (visited.has(visitKey)) return "#CYCLE!";
+
+      const cell = sData[cleanCoord];
+      if (!cell || cell.raw === undefined || cell.raw === "") return "";
+      const raw = String(cell.raw);
+      if (raw.startsWith("=")) {
+        const nextVisited = new Set(visited);
+        nextVisited.add(visitKey);
+        return evalExpr(raw.slice(1), sheetName, nextVisited);
+      }
+      return isNaN(Number(raw)) ? raw : Number(raw);
+    }
+
+    function formatDisplay(val, cellMeta = {}) {
+      if (typeof val === "number") {
+        if (cellMeta.isPct) return (val * 100).toFixed(0) + "%";
+        return Math.round(val).toLocaleString("en-US");
+      }
+      return val;
+    }
+
+    function formatFormulaDelimiter(formulaStr) {
+      const sepEl = document.getElementById("formula-separator");
+      const sep = sepEl ? sepEl.value : ",";
+      if (sep === "," || !String(formulaStr).startsWith("=")) return String(formulaStr);
+      let out = "";
+      let inQuotes = false;
+      for (let i = 0; i < formulaStr.length; i++) {
+        const ch = formulaStr[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+          out += ch;
+        } else if (ch === "," && !inQuotes) {
+          out += ";";
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function extractAllReferences(formula, defaultSheet) {
+      const localCoords = new Set();
+      const remoteRefs = [];
+      if (!formula || !String(formula).startsWith("=")) return { localCoords: [], remoteRefs: [] };
+
+      const rangeRegex = /((?:'[^']+'|[A-Za-z0-9_]+)!)?(\$?[A-Z]+\$?\d+:\$?[A-Z]+\$?\d+)/gi;
+      let m;
+      while ((m = rangeRegex.exec(formula)) !== null) {
+        const items = expandRange(m[0], defaultSheet);
+        items.forEach((it) => {
+          if (it.sheet === defaultSheet) localCoords.add(it.coord);
+          else remoteRefs.push(it);
+        });
+      }
+
+      const cellRegex = /((?:'[^']+'|[A-Za-z0-9_]+)!)?(\$?[A-Z]+\$?\d+)/gi;
+      while ((m = cellRegex.exec(formula)) !== null) {
+        const { sheet, refPart } = parseRefToken(m[0], defaultSheet);
+        const clean = refPart.replace(/\$/g, "").toUpperCase();
+        if (sheet === defaultSheet) localCoords.add(clean);
+        else remoteRefs.push({ sheet, coord: clean });
+      }
+
+      return { localCoords: Array.from(localCoords), remoteRefs };
+    }
+
+    /* ==========================================================================
+       BƯỚC 5 (JS): HIỂN THỊ LƯỚI BẢNG TÍNH, INSPECTOR COMMENT & BIỂU ĐỒ SVG
+       ========================================================================== */
+    function renderGrid() {
+      const table = document.getElementById("excel-grid");
+      table.innerHTML = "";
+
+      const meta = SHEET_META[activeSheet];
+      const sData = workbook[activeSheet];
+      const activeCell = sData[selectedCoord];
+      const { localCoords } = activeCell ? extractAllReferences(String(activeCell.raw || ""), activeSheet) : { localCoords: [] };
+
+      const remoteCoordsOnThisSheet =
+        remoteHighlight && remoteHighlight.sheet === activeSheet ? remoteHighlight.coords : [];
+
+      const thead = document.createElement("thead");
+      const headTr = document.createElement("tr");
+      const corner = document.createElement("th");
+      corner.className = "row-header";
+      headTr.appendChild(corner);
+
+      meta.cols.forEach((c) => {
+        const th = document.createElement("th");
+        th.textContent = c;
+        headTr.appendChild(th);
+      });
+      thead.appendChild(headTr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      for (let r = 1; r <= meta.rows; r++) {
+        const tr = document.createElement("tr");
+        const rTh = document.createElement("th");
+        rTh.className = "row-header";
+        rTh.textContent = r;
+        tr.appendChild(rTh);
+
+        let skip = 0;
+        for (let c = 0; c < meta.cols.length; c++) {
+          if (skip > 0) { skip--; continue; }
+          const coord = `${meta.cols[c]}${r}`;
+          const cell = sData[coord] || { raw: "" };
+          const td = document.createElement("td");
+          td.dataset.coord = coord;
+
+          if (cell.colspan && cell.colspan > 1) {
+            td.colSpan = cell.colspan;
+            skip = cell.colspan - 1;
+          }
+
+          if (cell.type === "title") td.classList.add("cell-title");
+          else if (cell.type === "title-blue") td.classList.add("cell-title-blue");
+          else if (cell.type === "title-amber") td.classList.add("cell-title-amber");
+          else if (cell.type === "title-purple") td.classList.add("cell-title-purple");
+          else if (cell.type === "header") td.classList.add("cell-tbl-header");
+          else if (cell.type === "subheader") td.classList.add("cell-sub-header");
+          else if (cell.type === "note") td.classList.add("cell-note");
+          else if (cell.isComposite) td.classList.add("cell-composite");
+          else if (cell.crossSheet) td.classList.add("cell-cross-sheet");
+          else if (String(cell.raw).startsWith("=")) td.classList.add("cell-formula");
+          else if (cell.editable) td.classList.add("cell-editable");
+
+          if (cell.align === "right") td.classList.add("cell-num");
+          if (cell.align === "center") td.classList.add("cell-center");
+          if (coord === selectedCoord) td.classList.add("cell-selected");
+          if (localCoords.includes(coord)) td.classList.add("cell-ref-local");
+          if (remoteCoordsOnThisSheet.includes(coord)) td.classList.add("cell-ref-remote");
+
+          td.textContent = formatDisplay(getCellValue(activeSheet, coord), cell);
+
+          td.addEventListener("click", () => {
+            remoteHighlight = null;
+            selectCell(coord);
+          });
+          td.addEventListener("dblclick", () => {
+            selectCell(coord);
+            const inp = document.getElementById("formula-bar-input");
+            inp.focus();
+            inp.select();
+          });
+
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+
+      updateSheetTabUI();
+      updateInspector();
+      renderChartsAndKPIs();
+      renderFormulaCopyTable();
+    }
+
+    function updateSheetTabUI() {
+      document.querySelectorAll(".sheet-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sheet === activeSheet);
+      });
+      document.getElementById("btn-sheet-name").textContent = activeSheet;
+    }
+
+    function switchSheet(sheetName, targetCoord = "A4") {
+      activeSheet = sheetName;
+      selectedCoord = targetCoord;
+      const cell = workbook[activeSheet][selectedCoord] || { raw: "" };
+      document.getElementById("active-cell-coord").textContent = `${activeSheet}!${selectedCoord}`;
+      document.getElementById("formula-bar-input").value = cell.raw !== undefined ? cell.raw : "";
+      renderGrid();
+    }
+
+    function selectCell(coord) {
+      selectedCoord = coord;
+      const cell = workbook[activeSheet][coord] || { raw: "" };
+      document.getElementById("active-cell-coord").textContent = `${activeSheet}!${coord}`;
+      document.getElementById("formula-bar-input").value = cell.raw !== undefined ? cell.raw : "";
+
+      const fullTarget = `${activeSheet}!${coord}`;
+      document.querySelectorAll(".fn-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === fullTarget);
+      });
+
+      renderGrid();
+    }
+
+    function jumpToTarget(sheetName, coord) {
+      remoteHighlight = null;
+      switchSheet(sheetName, coord);
+      const fullTarget = `${sheetName}!${coord}`;
+      document.querySelectorAll(".fn-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === fullTarget);
+      });
+      const td = document.querySelector(`td[data-coord="${coord}"]`);
+      if (td) td.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+    }
+
+    function inspectRemoteRange(sheetName, rangeStr) {
+      const coords = expandRange(`${sheetName}!${rangeStr}`, sheetName).map((x) => x.coord);
+      remoteHighlight = { sheet: sheetName, coords };
+      switchSheet(sheetName, coords[0] || "A5");
+      showToast(`Đang tô xanh vùng bảng tra ${sheetName}!${rangeStr}. Bấm tab BaiLam để quay về bảng chính.`);
+    }
+
+    function updateInspector() {
+      const box = document.getElementById("inspector-content");
+      const cell = workbook[activeSheet][selectedCoord] || { raw: "" };
+      const rawStr = String(cell.raw || "");
+      const formattedFormula = formatFormulaDelimiter(rawStr);
+      const computed = getCellValue(activeSheet, selectedCoord);
+
+      let html = `<div><strong>Tọa độ ô:</strong> <span class="sheet-badge">${activeSheet}!${selectedCoord}</span></div>`;
+      html += `<div style="margin-top:4px;"><strong>Kết quả hiển thị:</strong> <span style="color:#065f46; font-weight:700;">${formatDisplay(computed, cell)}</span></div>`;
+
+      // Hiển thị hộp phân tích tách chuỗi tự động nếu đang chọn ô trên sheet BaiLam (từ dòng 4..11)
+      const parsed = parseCoord(selectedCoord);
+      if (activeSheet === "BaiLam" && parsed && parsed.row >= 4 && parsed.row <= 11) {
+        const compCode = String(getCellValue("BaiLam", `B${parsed.row}`));
+        const pLeft = compCode.slice(0, 1);
+        const pMid = compCode.slice(2, 4);
+        const pRight = compCode.slice(-3);
+        html += `
+          <div class="split-preview-box">
+            <strong>Phân tích Mã hỗn hợp tại <code>B${parsed.row}</code> = "${escapeHtml(compCode)}":</strong><br/>
+            • <code>LEFT(B${parsed.row},1)</code> → <strong>"${escapeHtml(pLeft)}"</strong> (Mã hàng)<br/>
+            • <code>MID(B${parsed.row},3,2)</code> → <strong>"${escapeHtml(pMid)}"</strong> (Mã loại)<br/>
+            • <code>RIGHT(B${parsed.row},3)</code> → <strong>"${escapeHtml(pRight)}"</strong> (Khu vực)
+          </div>
+        `;
+      }
+
+      if (rawStr.startsWith("=")) {
+        html += `<div class="syntax-box">${escapeHtml(formattedFormula)}</div>`;
+        html += `
+          <button class="action-btn" style="width:100%; justify-content:center; margin-bottom:6px;"
+            onclick="copyPlainFormula('${escapeAttr(formattedFormula)}')">
+            📋 Copy riêng công thức ô ${selectedCoord}
+          </button>
+        `;
+        const doc = cell.fnTag ? FORMULA_DOCS[cell.fnTag] : null;
+        if (doc) {
+          html += `<div style="font-weight:700; color:#111827; margin-top:4px;">${doc.title}</div>`;
+          html += `<p style="margin:4px 0; color:#4b5563;">${doc.desc}</p>`;
+          if (doc.altSyntax) {
+            html += `<div class="alt-syntax-box"><strong>Cách viết tương đương:</strong><br/>${escapeHtml(formatFormulaDelimiter(doc.altSyntax))}</div>`;
+          }
+          html += `<ul class="arg-list">${doc.args.map((a) => `<li>${a}</li>`).join("")}</ul>`;
+          if (doc.stepComment) {
+            html += `<div class="step-comment-box"><strong>💡 Comment thao tác:</strong> ${doc.stepComment}</div>`;
+          }
+          if (doc.remoteSheet) {
+            html += `
+              <button class="action-btn btn-blue" style="margin-top:8px; width:100%; justify-content:center;"
+                onclick="inspectRemoteRange('${doc.remoteSheet}', '${doc.remoteRange}')">
+                👁 Xem vùng tra trên sheet ${doc.remoteSheet}
+              </button>
+            `;
+          }
+        } else {
+          html += `<p style="margin:4px 0 0; color:#4b5563;">Công thức liên kết giữa các sheet. Bạn có thể sửa trực tiếp trên thanh <code>fx</code>.</p>`;
+        }
+      } else {
+        html += `<p style="margin:8px 0 0; color:#4b5563;">Ô dữ liệu nguồn thông thường. Hãy thử sửa Mã hỗn hợp (VD: đổi <code>G-NK-KV1</code> thành <code>T-SX-KV3</code>), sửa Số lượng, hoặc sửa Đơn giá bên <strong>BangDieuTra</strong> rồi nhấn <strong>Enter</strong>!</p>`;
+      }
+
+      box.innerHTML = html;
+    }
+
+    document.getElementById("formula-bar-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        let newVal = e.target.value.trim();
+        if (newVal.startsWith("=")) {
+          let normalized = "";
+          let inQ = false;
+          for (let i = 0; i < newVal.length; i++) {
+            const ch = newVal[i];
+            if (ch === '"') { inQ = !inQ; normalized += ch; }
+            else if (ch === ";" && !inQ) normalized += ",";
+            else normalized += ch;
+          }
+          newVal = normalized;
+        }
+        if (!workbook[activeSheet][selectedCoord]) {
+          workbook[activeSheet][selectedCoord] = { raw: newVal, editable: true };
+        } else {
+          workbook[activeSheet][selectedCoord].raw = newVal;
+        }
+        if (!isNaN(Number(newVal)) && newVal !== "") {
+          workbook[activeSheet][selectedCoord].align = "right";
+          workbook[activeSheet][selectedCoord].isNum = true;
+        }
+        renderGrid();
+        showToast(`Đã cập nhật ${activeSheet}!${selectedCoord} và tính lại toàn bộ 3 sheet!`);
+      }
+    });
+
+    document.getElementById("formula-separator").addEventListener("change", () => {
+      updateInspector();
+      renderFormulaCopyTable();
+    });
+
+    function resetWorkbook() {
+      workbook = createInitialWorkbook();
+      remoteHighlight = null;
+      jumpToTarget("BaiLam", "E4");
+      showToast("Đã khôi phục dữ liệu gốc của cả 3 sheet!");
+    }
+
+    // --- BẢNG COPY TỪNG CÔNG THỨC (TAB 2) ---
+    function renderFormulaCopyTable() {
+      const tbody = document.getElementById("formula-copy-tbody");
+      if (!tbody) return;
+      const list = [
+        {
+          cell: "BaiLam!E4",
+          note: "Bước 1: Dùng LEFT(B4,1) tách mã hàng rồi VLOOKUP Tên hàng",
+          raw: "=VLOOKUP(LEFT(B4,1),BangDieuTra!$A$5:$D$9,2,0)"
+        },
+        {
+          cell: "BaiLam!F4",
+          note: "Bước 2: Dùng MID(B4,3,2) tách mã loại rồi IF xác định Nhập khẩu / Sản xuất",
+          raw: '=IF(MID(B4,3,2)="NK","Nhập khẩu",IF(MID(B4,3,2)="SX","Sản xuất",""))'
+        },
+        {
+          cell: "BaiLam!G4",
+          note: "Bước 3: Kết hợp LEFT + MID + VLOOKUP + IF tra Đơn giá theo loại",
+          raw: '=VLOOKUP(LEFT(B4,1),BangDieuTra!$A$5:$D$9,IF(MID(B4,3,2)="NK",3,4),0)'
+        },
+        {
+          cell: "BaiLam!H4",
+          note: "Bước 4: Dùng LEFT(B4,1) tra ngang HLOOKUP tỷ lệ giảm giá khi SL >= 150",
+          raw: "=IF(D4>=150,HLOOKUP(LEFT(B4,1),BangDieuTra!$B$13:$F$14,2,0),0)"
+        },
+        {
+          cell: "BaiLam!I4",
+          note: "Bước 5: Dùng LEFT(B4,1) & RIGHT(B4,3) tra 2 chiều INDEX + MATCH cước VC",
+          raw: "=INDEX(BangDieuTra!$B$18:$D$22,MATCH(LEFT(B4,1),BangDieuTra!$A$18:$A$22,0),MATCH(RIGHT(B4,3),BangDieuTra!$B$17:$D$17,0))"
+        },
+        {
+          cell: "BaiLam!J4",
+          note: "Bước 6: Thành tiền = Số lượng * Đơn giá * (1 - Giảm giá) + Số lượng * Cước VC",
+          raw: "=D4*G4*(1-H4)+D4*I4"
+        },
+        {
+          cell: "ThongKe!C5",
+          note: "Thống kê doanh thu theo Tên hàng (dùng vẽ Biểu đồ cột)",
+          raw: "=SUMIF(BaiLam!$E$4:$E$11,B5,BaiLam!$J$4:$J$11)"
+        },
+        {
+          cell: "ThongKe!C17",
+          note: "Thống kê theo Khu vực dùng ký tự đại diện \"*\"&A17 trên Mã hỗn hợp",
+          raw: '=SUMIF(BaiLam!$B$4:$B$11,"*"&A17,BaiLam!$J$4:$J$11)'
+        }
+      ];
+
+      tbody.innerHTML = list.map((item) => {
+        const fText = formatFormulaDelimiter(item.raw);
+        return `
+          <tr>
+            <td><strong>${item.cell}</strong></td>
+            <td style="font-size:0.79rem; color:#374151;">${item.note}</td>
+            <td><span class="code-inline">${escapeHtml(fText)}</span></td>
+            <td><button class="action-btn btn-copy" style="padding:3px 8px; font-size:0.77rem;" onclick="copyPlainFormula('${escapeAttr(fText)}')">Copy</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // --- VẼ CÁC BIỂU ĐỒ SVG ĐỘNG (TAB 3) ---
+    function renderChartsAndKPIs() {
+      const totalRev = Number(getCellValue("BaiLam", "J12")) || 0;
+      const avgRev = Number(getCellValue("BaiLam", "G12")) || 0;
+      const importRev = Number(getCellValue("ThongKe", "C13")) || 0;
+      const prodRev = Number(getCellValue("ThongKe", "C14")) || 0;
+
+      document.getElementById("kpi-cards").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Tổng Thành Tiền (BaiLam!J12)</div>
+          <div class="stat-value">${Math.round(totalRev).toLocaleString("en-US")} VND</div>
+          <div class="stat-sub">=SUM(BaiLam!J4:J11)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Trung Bình / Đơn (BaiLam!G12)</div>
+          <div class="stat-value">${Math.round(avgRev).toLocaleString("en-US")} VND</div>
+          <div class="stat-sub">=AVERAGE(BaiLam!J4:J11)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Doanh Thu Nhập Khẩu (ThongKe!C13)</div>
+          <div class="stat-value">${Math.round(importRev).toLocaleString("en-US")} VND</div>
+          <div class="stat-sub">=SUMIF(BaiLam!$F$4:$F$11,"Nhập khẩu",...)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Doanh Thu Sản Xuất (ThongKe!C14)</div>
+          <div class="stat-value">${Math.round(prodRev).toLocaleString("en-US")} VND</div>
+          <div class="stat-sub">=SUMIF(BaiLam!$F$4:$F$11,"Sản xuất",...)</div>
+        </div>
+      `;
+
+      renderColumnChart();
+      renderPieChart();
+      renderAreaBarChart();
+    }
+
+    function renderColumnChart() {
+      const container = document.getElementById("column-chart-container");
+      const items = [];
+      for (let r = 5; r <= 9; r++) {
+        items.push({
+          code: String(getCellValue("ThongKe", `A${r}`)),
+          name: String(getCellValue("ThongKe", `B${r}`)),
+          total: Number(getCellValue("ThongKe", `C${r}`)) || 0
+        });
+      }
+
+      const maxVal = Math.max(...items.map((d) => d.total), 1000000);
+      const chartH = 200, chartW = 520, padLeft = 68, padBottom = 42, padTop = 26;
+      const plotW = chartW - padLeft - 20;
+      const barStep = plotW / items.length;
+      const barW = Math.min(46, barStep * 0.56);
+
+      let svg = `<svg viewBox="0 0 ${chartW} ${chartH + padBottom + padTop}" width="100%" style="max-width:560px; font-family:'Segoe UI',sans-serif;">`;
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padTop + chartH - (chartH * i) / 4;
+        const tickVal = Math.round((maxVal * i) / 4 / 1000000 * 10) / 10;
+        svg += `<line x1="${padLeft}" y1="${y}" x2="${chartW - 10}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        svg += `<text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${tickVal} Tr</text>`;
+      }
+
+      items.forEach((d, i) => {
+        const h = (d.total / maxVal) * chartH;
+        const x = padLeft + i * barStep + (barStep - barW) / 2;
+        const y = padTop + chartH - h;
+        const labelMil = (d.total / 1000000).toFixed(1) + "M";
+        const shortName = d.name.split(" ").slice(0, 2).join(" ");
+
+        svg += `
+          <g>
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="#107c41">
+              <title>${d.name}: ${Math.round(d.total).toLocaleString("en-US")} VND</title>
+            </rect>
+            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">${labelMil}</text>
+            <text x="${x + barW / 2}" y="${padTop + chartH + 18}" text-anchor="middle" font-size="11" fill="#1e293b">${shortName}</text>
+          </g>
+        `;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderPieChart() {
+      const container = document.getElementById("pie-chart-container");
+      const groups = [
+        { label: "Nhập khẩu", color: "#185abd", total: Number(getCellValue("ThongKe", "C13")) || 0 },
+        { label: "Sản xuất", color: "#107c41", total: Number(getCellValue("ThongKe", "C14")) || 0 }
+      ];
+
+      const grandTotal = groups.reduce((acc, item) => acc + item.total, 0) || 1;
+      const cx = 110, cy = 110, radius = 92;
+      let startAngle = -Math.PI / 2;
+      let paths = "";
+
+      groups.forEach((grp) => {
+        const sliceAngle = (grp.total / grandTotal) * Math.PI * 2;
+        if (sliceAngle <= 0) return;
+        const endAngle = startAngle + sliceAngle;
+        const x1 = cx + radius * Math.cos(startAngle);
+        const y1 = cy + radius * Math.sin(startAngle);
+        const x2 = cx + radius * Math.cos(endAngle);
+        const y2 = cy + radius * Math.sin(endAngle);
+        const largeArc = sliceAngle > Math.PI ? 1 : 0;
+
+        const midAngle = startAngle + sliceAngle / 2;
+        const lx = cx + radius * 0.56 * Math.cos(midAngle);
+        const ly = cy + radius * 0.56 * Math.sin(midAngle);
+        const pct = Math.round((grp.total / grandTotal) * 100);
+
+        paths += `
+          <path d="M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z"
+                fill="${grp.color}" stroke="#ffffff" stroke-width="2">
+            <title>${grp.label}: ${Math.round(grp.total).toLocaleString("en-US")} VND (${pct}%)</title>
+          </path>
+          ${pct >= 8 ? `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">${pct}%</text>` : ""}
+        `;
+        startAngle = endAngle;
+      });
+
+      const legendHtml = groups.map((grp) => {
+        const pct = ((grp.total / grandTotal) * 100).toFixed(1);
+        return `
+          <li>
+            <span class="legend-dot" style="background:${grp.color};"></span>
+            <div>
+              <strong>${grp.label}:</strong> ${Math.round(grp.total).toLocaleString("en-US")} VND
+              <span style="color:#6b7280;">(${pct}%)</span>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="pie-layout">
+          <svg viewBox="0 0 220 220" width="210" height="210" style="font-family:'Segoe UI',sans-serif;">
+            ${paths}
+          </svg>
+          <ul class="legend-list">${legendHtml}</ul>
+        </div>
+      `;
+    }
+
+    function renderAreaBarChart() {
+      const container = document.getElementById("area-chart-container");
+      const areas = [
+        { code: "KV1", name: "Khu vực 1 (Nội thành)", total: Number(getCellValue("ThongKe", "C17")) || 0, color: "#6d28d9" },
+        { code: "KV2", name: "Khu vực 2 (Ngoại thành)", total: Number(getCellValue("ThongKe", "C18")) || 0, color: "#185abd" },
+        { code: "KV3", name: "Khu vực 3 (Liên tỉnh)", total: Number(getCellValue("ThongKe", "C19")) || 0, color: "#107c41" }
+      ];
+
+      const maxVal = Math.max(...areas.map((a) => a.total), 1000000);
+      const svgW = 760, rowH = 44, padLeft = 190, maxBarW = 430;
+      let svg = `<svg viewBox="0 0 ${svgW} ${areas.length * rowH + 24}" width="100%" style="max-width:780px; font-family:'Segoe UI',sans-serif;">`;
+
+      areas.forEach((a, i) => {
+        const y = 14 + i * rowH;
+        const w = (a.total / maxVal) * maxBarW;
+        svg += `
+          <text x="${padLeft - 12}" y="${y + 20}" text-anchor="end" font-size="12" font-weight="600" fill="#1e293b">${a.name}</text>
+          <rect x="${padLeft}" y="${y + 4}" width="${maxBarW}" height="24" rx="4" fill="#f1f5f9" />
+          <rect x="${padLeft}" y="${y + 4}" width="${w}" height="24" rx="4" fill="${a.color}" />
+          <text x="${padLeft + w + 10}" y="${y + 20}" font-size="12" font-weight="700" fill="#0f172a">${Math.round(a.total).toLocaleString("en-US")} VND</text>
+        `;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    /* ==========================================================================
+       BƯỚC 6 (JS): ENGINE COPY-PASTE SANG EXCEL THẬT (HỖ TRỢ DẤU ',' VÀ ';')
+       ========================================================================== */
+    function buildSheetHtmlAndTsv(sheetName, withFormulas) {
+      const meta = SHEET_META[sheetName];
+      const sData = workbook[sheetName];
+      let htmlRows = "";
+      const tsvLines = [];
+
+      for (let r = 1; r <= meta.rows; r++) {
+        let trHtml = "<tr>";
+        const rowVals = [];
+        let skip = 0;
+
+        for (let c = 0; c < meta.cols.length; c++) {
+          if (skip > 0) {
+            rowVals.push("");
+            skip--;
+            continue;
+          }
+          const coord = `${meta.cols[c]}${r}`;
+          const cell = sData[coord] || { raw: "" };
+          const rawStr = String(cell.raw || "");
+          const computed = getCellValue(sheetName, coord);
+          const content = withFormulas && rawStr.startsWith("=")
+            ? formatFormulaDelimiter(rawStr)
+            : computed;
+
+          const colspanAttr = cell.colspan && cell.colspan > 1 ? ` colspan="${cell.colspan}"` : "";
+          if (cell.colspan && cell.colspan > 1) skip = cell.colspan - 1;
+
+          trHtml += `<td${colspanAttr}>${escapeHtml(String(content))}</td>`;
+          rowVals.push(String(content));
+        }
+        trHtml += "</tr>";
+        htmlRows += trHtml;
+        tsvLines.push(rowVals.join("\t"));
+      }
+      return { htmlRows, tsvText: tsvLines.join("\n") };
+    }
+
+    async function copyPayloadToClipboard(fullHtml, plainText, successMsg) {
+      try {
+        if (navigator.clipboard && window.ClipboardItem && fullHtml) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/html": new Blob([fullHtml], { type: "text/html" }),
+              "text/plain": new Blob([plainText], { type: "text/plain" })
+            })
+          ]);
+          showToast(successMsg);
+          return;
+        }
+      } catch (err) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText && !fullHtml) {
+        try {
+          await navigator.clipboard.writeText(plainText);
+          showToast(successMsg);
+          return;
+        } catch (e) {}
+      }
+
+      const buffer = document.getElementById("clipboard-buffer");
+      buffer.innerHTML = fullHtml || `<pre>${escapeHtml(plainText)}</pre>`;
+      const range = document.createRange();
+      range.selectNodeContents(buffer);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand("copy");
+      sel.removeAllRanges();
+      buffer.innerHTML = "";
+      showToast(successMsg);
+    }
+
+    function copySheetByName(sheetName) {
+      const withFormulas = document.getElementById("copy-with-formulas").checked;
+      const { htmlRows, tsvText } = buildSheetHtmlAndTsv(sheetName, withFormulas);
+      const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><table border="1">${htmlRows}</table></body></html>`;
+      copyPayloadToClipboard(
+        fullHtml,
+        tsvText,
+        `✅ Đã copy sheet "${sheetName}"! Sang Excel → chọn tab "${sheetName}" → đặt tại ô A1 → nhấn Ctrl + V.`
+      );
+    }
+
+    function copyCurrentSheetToExcel() {
+      copySheetByName(activeSheet);
+    }
+
+    function copyPlainFormula(formulaText) {
+      copyPayloadToClipboard("", formulaText, `✅ Đã copy công thức: ${formulaText}`);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function switchMainTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
+    }
+
+    // Khởi chạy giao diện mặc định tại ô BaiLam!E4
+    jumpToTarget("BaiLam", "E4");
+  </script>
+</body>
+</html>
